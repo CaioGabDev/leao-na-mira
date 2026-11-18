@@ -38,10 +38,10 @@ function criarRegistro({ io, donoPadrao }) {
     if (!chave) throw new Error('abrir() precisa do @ do dono.');
     if (abertos.has(chave)) return abertos.get(chave);
 
-    // A live da casa mantém o live.json atualizado no formato antigo: é o que
-    // permite voltar pro código pré-SQLite sem perder nada. Clientes novos não
-    // espelham — os dados deles nasceram no banco.
-    const db = dbFabrica.paraDono(chave, { espelharJson: chave === normalizar(donoPadrao) });
+    // O espelho live.json (formato pré-SQLite) foi desligado: o SQLite roda em
+    // produção desde 18/09 e o arquivo só era escrito, nunca lido. Era o maior
+    // pico de RAM do processo. Pra religar: espelharJson: chave === normalizar(donoPadrao)
+    const db = dbFabrica.paraDono(chave, { espelharJson: false });
     const sala = salaDe(chave);
     const live = criarLive({
       dono: chave,
