@@ -16,7 +16,16 @@ const banco = require('./banco');
 // Só serve pra migração: o live.json antigo vira a primeira carga do banco.
 const JSON_ANTIGO = process.env.RAILWAY_ENVIRONMENT ? '/data/live.json' : 'live.json';
 
-const INTERVALO_GRAVACAO = 5000;
+// Era 5s. Cada gravação regrava o estado inteiro (ver banco.gravar), o que
+// com histórico grande custa centenas de ms e muita memória — a cada batida.
+// 15s divide esse custo por 3; o SIGTERM lá embaixo garante que um deploy não
+// perde o que estava em memória.
+const INTERVALO_GRAVACAO = 15000;
+
+// O espelho live.json era gerado a cada gravação: o estado inteiro formatado,
+// dezenas de MB de texto a cada batida — o maior pico de RAM do processo. Ele
+// só existe pra voltar ao código pré-SQLite, então 10 min de atraso bastam.
+const INTERVALO_ESPELHO = 10 * 60 * 1000;
 
 // Os tipos de carta que existem. Mesma lista que o live.js deduz do texto do
 // TikTok (PALAVRAS_DA_CARTA), e a única coisa que a rota de informar item
@@ -47,9 +56,14 @@ function paraDono(dono, opcoes) {
 function gravarTodos() {
   for (const inst of instancias.values()) {
     try { inst.saveToDisk(); } catch (e) { console.error('Erro ao gravar:', e.message); }
+    // desligando: o espelho sai completo, sem esperar os 10 min
+    try { inst.espelharNoJson(true); } catch (e) { /* espelho é conveniência */ }
   }
 }
 process.on('SIGINT', () => { gravarTodos(); process.exit(); });
+// O Railway desliga o processo com SIGTERM (deploy, restart). Sem isto o
+// 'exit' não roda e o que estava só em memória se perdia.
+process.on('SIGTERM', () => { gravarTodos(); process.exit(); });
 process.on('exit', gravarTodos);
 
 function criarBanco(dono, opcoes) {
@@ -219,10 +233,14 @@ function criarBanco(dono, opcoes) {
   // Anda junto com o banco, na mesma batida: qualquer atraso aqui vira uma
   // janela de dado que se perderia num rollback. E não custa nada — é a mesma
   // escrita que o código antigo já fazia a cada 5 segundos, sozinha.
-  function espelharNoJson() {
+  let ultimoEspelho = 0;
+  function espelharNoJson(forcar) {
     if (!espelharJson) return;
+    if (!forcar && Date.now() - ultimoEspelho < INTERVALO_ESPELHO) return;
+    ultimoEspelho = Date.now();
     try {
-      fs.writeFileSync(JSON_ANTIGO, JSON.stringify(state, null, 2));
+      // sem indentação: o JSON.parse lê igual e o texto fica bem menor
+      fs.writeFileSync(JSON_ANTIGO, JSON.stringify(state));
     } catch (e) {
       // o espelho é conveniência: falhar nele não pode derrubar a gravação
       console.error('[banco] não consegui atualizar o live.json:', e.message);
@@ -246,7 +264,7 @@ function criarBanco(dono, opcoes) {
 
   function fechar() {
     saveToDisk();
-    espelharNoJson();
+    espelharNoJson(true);
     clearInterval(relogio);
     instancias.delete(dono);
   }
