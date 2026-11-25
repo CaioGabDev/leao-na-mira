@@ -55,12 +55,11 @@ if (!DEV_LOCAL) app.set('trust proxy', 1);
 // A CSP não proíbe script inline: TODA página deste projeto tem um <script> no
 // corpo e há onclick= espalhado pelo mural e pelo painel — uma CSP sem
 // 'unsafe-inline' desligaria o site inteiro. O que ela faz é o que dá pra fazer
-// sem reescrever as telas: script só da própria origem (e do cdnjs, que serve o
-// html2canvas do mural), nada de <object>, nada de <base>, nenhum site pode
+// sem reescrever as telas: script só da própria origem, nada de <object>, nada de <base>, nenhum site pode
 // embutir esta página num iframe e formulário só posta aqui dentro.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+  "script-src 'self' 'unsafe-inline'",
   // o googleapis é a folha do Google Fonts, que toda página carrega
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // os avatares vêm de vários domínios do TikTok, que mudam sem avisar

@@ -333,8 +333,8 @@ a ser a de todo mundo**, que é exatamente o problema. Então:
   pra todos;
 - quem não escolheu nenhuma **não herda a de ninguém**: o mural desenha um
   degradê nas cores da própria marca, e um convite dentro da área da imagem
-  dizendo o que falta. O convite é `ignoreElements` no `html2canvas` — ele é
-  instrução de tela, não parte do story, e sairia escrito na imagem baixada;
+  dizendo o que falta. O convite é um elemento por cima do canvas, fora dele:
+  é instrução de tela, não parte do story;
 - a live da casa já tinha a dela. Na primeira subida o `fundos.semear()` move a
   foto do repositório pra dentro do fundo **daquela** live e anota num
   `.semeados`, pra quem apagar de propósito não ver a foto voltar no restart.
@@ -353,71 +353,35 @@ corte — e continuar ela pra baixo escurecendo. A emenda some porque os dois
 lados saem do mesmo pixel. As brasinhas seguem o mesmo acento: faísca laranja
 numa arte azul destoa.
 
-**Mas a cor fica só na emenda.** A primeira versão pintava o poster inteiro com
-o matiz da foto. Deu certo numa arte azul e virou lama numa arte quente — porque
-aí o fundo ficou do mesmo tom do laranja das pílulas, e poster de um tom só não
-tem o que saltar. O preto que estava lá antes era **neutro**, e neutro deixa a
-cor aparecer no que importa: a foto, os níveis, os tipos. Então a cor faz só o
-trabalho que justificou ela existir — matar a emenda — e morre em ~30%: o corpo
-do poster é quase preto (luz 4%), com um sopro do matiz.
+**Mas a cor não pinta o poster inteiro.** Uma versão antiga pintava: deu certo
+numa arte azul e virou lama numa arte quente, porque poster de um tom só não tem
+o que saltar. O corpo é quase preto (luz 4%), com um sopro do matiz; a cor viva
+fica na foto, nas brasas e nas placas. Isso está travado em
+`teste/fundo-cores.js`: foto cinza **não** vira cor, e a base entra escura e
+dessaturada.
 
-A **pílula de cada pessoa** segue a mesma régua: era um marrom cravado
-(`rgba(15,11,8)`), que numa arte azul ficava boiando. Agora é um cinza-escuro do
-matiz (saturação ≤14%), nunca o matiz cheio — é ela que precisa deixar o
-laranja/azul/roxo do tipo saltar.
+### O desenho da imagem final (`assets/poster.js`)
 
-E ela pinta a partir **do corte, não antes**: a faixa das linhas sobe 34px por
-cima da foto (`margin-top: -34px`) e tem z-index maior. Com fundo preto isso
-nunca apareceu — preto sobre preto. Com a cor da foto virou uma tarja clara
-atravessada embaixo do retrato.
+O poster é desenhado direto num canvas de 1080x1920 — **a prévia na tela já é o
+PNG**, só mostrada menor. Antes era HTML fotografado pelo html2canvas, que não
+sabe fazer sombra, brilho, blur nem corte inclinado; o desenho inteiro era
+refém do que a biblioteca não estragava. Tudo ali funciona no Safari do iPad,
+então nada de `ctx.filter`, `roundRect` ou `letterSpacing`.
 
-Na linha, **o acento substituiu o contorno**. Cada linha tinha três anéis na
-cor do tipo — a borda da pílula, a borda do disco do ícone e a borda do selo do
-nível — mais um halo em volta. Contorno em tudo é o que faz uma composição ler
-como interface de jogo em vez de arte: o olho não tem onde descansar e nada tem
-peso maior que o resto.
-
-Então: o tipo virou uma **barra de 3,5px na esquerda**; o nível perdeu a caixa e
-virou **número grande na cor do tipo** com o rótulo miúdo em cima (como placar e
-escalação são desenhados); o disco perdeu a borda; e a borda que sobrou é neutra
-e quase invisível, só pra separar a linha do fundo. O `box-shadow` saiu de vez —
-ele não chega no PNG e, na tela, era mais um halo numa composição que já tinha
-contorno demais.
-
-A barra é uma camada com `background-size`/`no-repeat` explícitos, **não** uma
-parada seca no gradiente: medido no PNG, a parada seca deixava um fiapo de 2px
-da cor na borda **direita** da linha.
-
-Quem não tem nível (superfã) mantém o ícone à direita, pra linha não terminar
-num vazio.
-
-Três decisões seguram a qualidade disso, e estão travadas em
-`teste/fundo-cores.js`: foto cinza **não** vira cor (inventar matiz onde não tem
-é pior que preto); a base entra com saturação cortada e luz baixa, senão o nome
-de quem está na lista briga com ela pra ser lido; e a cor sai em
-`hsl(h, s%, l%)` **com vírgula**, que é a forma que o parser do html2canvas lê —
-cor que ele não entende vira preto, e o PNG baixado é o produto.
-
-### O que o html2canvas renderiza (e o que ele estraga)
-
-O PNG baixado é o produto, então o poster só usa efeito que sai igual nos dois
-lados. Medido nesta versão da biblioteca (1.4.1):
-
-| efeito | sai no PNG? |
-|---|---|
-| `linear-gradient` / `radial-gradient` | sim, idêntico |
-| imagem em `data:` URL (o grão) | sim |
-| `box-shadow` | **não — e estraga**: preenche o elemento inteiro com a cor da sombra |
-| `filter: blur()` / `mix-blend-mode` | não, somem |
-
-Por isso o brilho de cada pílula é um `radial-gradient` e não um `box-shadow`, e
-o grão é um PNG de ruído gerado na hora em vez de um filtro. O `box-shadow` que
-sobrou nas linhas é só pra tela, e só não estraga o arquivo porque o
-`background` delas é imagem e cobre o estrago.
-
-**O grão** é o que mais separa "imagem" de "tela de aplicativo" — superfície
-lisa demais lê como interface. Entra com alfa baixo e esparso: na primeira
-tentativa foi alfa 30 em metade dos pixels e o poster virou chiado de JPEG ruim.
+- **Foto**: largura cheia, sem cortar dos lados (o nome da tropa costuma ir de
+  ponta a ponta), derretendo numa cópia borrada dela mesma em vez de acabar numa
+  linha. Com pouca gente ela desce um pouco — só se o topo da foto for escuro,
+  senão sobra uma faixa em cima.
+- **Encaixe** (`Poster.encaixar`, testado em `teste/poster.js`): até 6 pessoas é
+  uma coluna; daí pra cima, duas. As placas só sobem por cima da foto quando
+  ficariam miúdas. O que não cabe nem assim é avisado na tela.
+- **Nível nunca leva reticência** — "12…" é outro nível; ele encolhe. Nome
+  encolhe até 62% e só depois corta.
+- **Título da lista** só afirma o que a lista permite: "Subiram de nível" se
+  todos têm nível, "Novos superfãs" se todos são, senão "Destaques da live".
+- **Brasas** com sorteio de semente fixa, atrás das placas: não pulam de lugar a
+  cada pessoa nova.
+- **Grão** esparso e de alfa baixo: é pra ser sentido, não visto.
 
 Na entrada, o que decide se é imagem são os **bytes** (JPEG/PNG/WebP pela
 assinatura), nunca a extensão nem o `Content-Type`: os dois vêm de quem está
