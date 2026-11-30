@@ -6,6 +6,9 @@
 <title>Campanha de Natal MIRA 🎁</title>
 <meta name="description" content="Ranking oficial da Campanha de Natal MIRA — Caixa Surpresa, de 01 a 21 de dezembro.">
 <meta name="theme-color" content="#070608">
+<!-- a página já é escura: avisa o navegador pra ele não aplicar o "modo
+     escuro forçado" (Samsung Internet, Chrome), que trocava as cores do pódio -->
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/assets/mira-logo.png">
 <link rel="preload" as="image" href="/assets/natal-caixa.webp">
 <link rel="preload" as="image" href="/assets/natal-titulo.jpg">
@@ -45,6 +48,7 @@
     --cond: "Barlow Condensed", "Arial Narrow", Inter, sans-serif;
     --w: clamp(400px, 31vw, 560px);   /* largura da coluna do meio (título e caixa) */
   }
+  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   /* vários blocos têm display próprio; sem isto o `hidden` não esconderia */
   [hidden] { display: none !important; }
@@ -307,8 +311,11 @@
   .cil .n {
     position: absolute; left: 0; right: 0; top: calc(var(--e) + 6%); text-align: center;
     font-family: var(--cond); font-weight: 900; line-height: 1; font-size: clamp(44px, 3.4vw, 62px);
-    background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    color: var(--cor);
     filter: drop-shadow(0 2px 2px rgba(0,0,0,.9)) drop-shadow(0 0 10px var(--brilho));
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .cil .n { background: var(--metal); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
   }
   .p1 .cil .n { font-size: clamp(56px, 4.3vw, 80px); }
   /* o reflexo que passa devagar pelo metal */
@@ -667,7 +674,7 @@
       mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%);
     }
     .ao-vivo-agora { position: relative; z-index: 1; margin-top: -26px; }
-    .status { order: 3; margin-top: 10px; }
+    .status { order: 3; margin-top: 18px; }
     .contagem { order: 4; }
     .cta { order: 5; }
   }
@@ -1162,8 +1169,15 @@
       palco.addEventListener('pointerleave', () => { alvoX = 0; alvoY = 0; pedir(); });
     }
     addEventListener('scroll', () => { rolagem = Math.min(window.scrollY, 1200); pedir(); }, { passive: true });
+    // Empilhado (tablet e celular) o pódio, a contagem e o botão ficam um
+    // embaixo do outro: se uma camada andar com a rolagem, ela monta em cima
+    // da de baixo. Aí não tem movimento nenhum.
+    const empilhado = window.matchMedia ? matchMedia('(max-width: 1180px)') : { matches: false };
+    const parar = () => { if (empilhado.matches) for (const { e } of camadas) e.style.transform = ''; else pedir(); };
+    if (empilhado.addEventListener) empilhado.addEventListener('change', parar);
     function pedir() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
     function quadro() {
+      if (empilhado.matches) { rodando = false; return; }
       x += (alvoX - x) * .08;
       y += (alvoY - y) * .08;
       for (const { e, prof } of camadas) {
