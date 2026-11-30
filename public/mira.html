@@ -116,7 +116,13 @@
   .entrar:hover { background: rgba(227,38,54,.16); box-shadow: 0 0 18px rgba(255,45,68,.35); }
 
   /* ---------- palco: a arte em camadas ---------- */
-  .palco { position: relative; overflow: hidden; isolation: isolate; }
+  /* o palco inteiro some nos últimos 70px (é o respiro embaixo do botão):
+     arbusto, presente e neblina se desfazem no fundo da página, sem linha */
+  .palco {
+    position: relative; overflow: hidden; isolation: isolate;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
+  }
   /* a arte inteira desfocada, mais viva aqui do que no resto da página */
   /* some embaixo pra dentro do fundo da página (que é a mesma arte, mais
      apagada): assim não fica linha nenhuma onde o palco termina */
@@ -157,7 +163,7 @@
 
   /* o meio: título, caixa, contagem e o botão */
   .centro {
-    position: relative; z-index: 3; width: var(--w); margin: 0 auto;
+    position: relative; z-index: 4; width: var(--w); margin: 0 auto;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .titulo { width: 116%; margin-top: -10px; }
@@ -403,8 +409,54 @@
     -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%);
     mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%);
   }
-  .galho.esq { right: auto; left: 0; transform: scaleX(-1); }
-  .galho.esq img { -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%); }
+  /* o espelho vai na imagem: o transform da camada é do movimento */
+  .galho.esq { right: auto; left: 0; }
+  .galho.esq img { transform: scaleX(-1); }
+
+  /* ---------- a ambientação em volta: pinheiro, arbustos, neblina e luzes ---------- */
+  /* pinheiro nevado na borda direita; o "screen" some com o preto do fundo
+     dele e deixa só os galhos, a neve e as luzinhas */
+  .pinheiro { position: absolute; right: 0; top: 0; bottom: 0; z-index: 1; mix-blend-mode: screen; pointer-events: none; }
+  .pinheiro img {
+    height: 100%; width: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  }
+  /* arbustos com neve no chão, atrás do botão e do pódio */
+  .arbusto { position: absolute; bottom: -2%; z-index: 2; pointer-events: none; width: clamp(260px, 22vw, 430px); }
+  .arbusto img {
+    -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 55%, transparent 100%);
+  }
+  .arbusto.a1 { left: 30%; width: clamp(220px, 18vw, 360px); opacity: .8; }
+  .arbusto.a2 { left: 50%; }
+  .arbusto.a2 img { transform: scaleX(-1); }
+  .arbusto.a3 { right: 13%; width: clamp(280px, 24vw, 470px); bottom: -4%; }
+  /* atrás da base do pódio: o pódio fica "plantado" na neve */
+  .arbusto.a4 { right: 1%; bottom: 14%; z-index: 1; width: clamp(240px, 19vw, 380px); opacity: .85; }
+  .arbusto.a5 { right: 24%; bottom: 16%; z-index: 1; width: clamp(220px, 17vw, 340px); opacity: .75; }
+  .arbusto.a5 img { transform: scaleX(-1); }
+  /* neblina fria rente ao chão, andando devagar */
+  .neblina {
+    position: absolute; left: -10%; right: -10%; bottom: 60px; height: 40%; z-index: 2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 30% 55% at 22% 100%, rgba(255,225,230,.10), transparent 70%),
+      radial-gradient(ellipse 34% 50% at 62% 100%, rgba(255,70,95,.13), transparent 70%),
+      radial-gradient(ellipse 26% 45% at 88% 100%, rgba(255,235,238,.09), transparent 70%);
+    filter: blur(12px);
+    animation: neblina 20s ease-in-out infinite alternate;
+  }
+  @keyframes neblina { to { transform: translateX(5%); } }
+  /* luzinhas desfocadas (vermelhas e douradas) nos vazios, subindo e descendo */
+  .luzes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .luzes i {
+    position: absolute; left: var(--x); top: var(--y); width: var(--t, 14px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,55,80,.75), rgba(255,55,80,0) 70%);
+    filter: blur(1.5px); opacity: .8;
+    animation: boia var(--d, 9s) ease-in-out infinite alternate;
+  }
+  .luzes i.ouro { background: radial-gradient(circle, rgba(255,205,110,.75), rgba(255,205,110,0) 70%); }
+  @keyframes boia { from { transform: translateY(0); opacity: .35; } to { transform: translateY(-26px); opacity: .9; } }
 
   /* ---------- seções ---------- */
   main { position: relative; max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
@@ -518,7 +570,7 @@
   .rodape .aviso { color: var(--red-bright); }
 
   @media (prefers-reduced-motion: reduce) {
-    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .cil .reflexo::before, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
+    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .cil .reflexo::before, .neblina, .luzes i, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
   }
 
   /* ---------- telas médias: o palco empilha ---------- */
@@ -532,6 +584,9 @@
     .podio-palco { position: relative; right: auto; top: auto; width: min(100%, 480px); margin: 54px auto 0; z-index: 3; }
     .galho { width: 110px; }
     .presentes { width: 200px; opacity: .85; }
+    .pinheiro { bottom: auto; height: 860px; opacity: .8; }
+    .arbusto.a1 { left: -4%; } .arbusto.a2 { left: 34%; } .arbusto.a3 { right: 8%; }
+    .arbusto.a4, .arbusto.a5 { display: none; }
   }
 
   /* ---------- celular ---------- */
@@ -548,6 +603,8 @@
     .galho.esq { display: none; }
     .galho { width: 90px; }
     .presentes { width: 150px; opacity: .7; }
+    .pinheiro { height: 560px; opacity: .6; }
+    .arbusto { width: 220px; } .arbusto.a2 { display: none; } .arbusto.a3 { right: 18%; }
     .status { font-size: 14px; padding: 6px 12px; }
     .contagem-caixas { width: 100%; max-width: 360px; gap: 6px; }
     .contagem { width: 100%; }
@@ -617,6 +674,19 @@
   <div class="palco-fundo camada" data-prof="-14"></div>
   <div class="galho esq camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
   <div class="galho camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
+  <div class="pinheiro camada" data-prof="6"><img src="/assets/natal-pinheiro.jpg" alt="" width="200" height="860"></div>
+  <div class="luzes" aria-hidden="true">
+    <i style="--x:27%;--y:14%;--t:18px;--d:8s"></i>
+    <i class="ouro" style="--x:33%;--y:30%;--t:10px;--d:11s"></i>
+    <i style="--x:30%;--y:46%;--t:8px;--d:7s"></i>
+    <i class="ouro" style="--x:66%;--y:12%;--t:12px;--d:10s"></i>
+    <i style="--x:70%;--y:26%;--t:20px;--d:9s"></i>
+    <i style="--x:92%;--y:44%;--t:16px;--d:12s"></i>
+    <i class="ouro" style="--x:88%;--y:62%;--t:9px;--d:8s"></i>
+    <i style="--x:63%;--y:78%;--t:14px;--d:10s"></i>
+    <i class="ouro" style="--x:78%;--y:86%;--t:11px;--d:9s"></i>
+    <i style="--x:38%;--y:88%;--t:12px;--d:11s"></i>
+  </div>
 
   <div class="noel camada" data-prof="-22">
     <img src="/assets/natal-noel.jpg" alt="Papai Noel sniper da MIRA" width="680" height="805" fetchpriority="high">
@@ -691,6 +761,12 @@
     </div>
   </div>
 
+  <div class="arbusto a1 camada" data-prof="14"><img src="/assets/natal-arbusto.jpg" alt="" width="420" height="208"></div>
+  <div class="arbusto a2 camada" data-prof="18"><img src="/assets/natal-arbusto.jpg" alt="" width="420" height="208"></div>
+  <div class="arbusto a4 camada" data-prof="4"><img src="/assets/natal-arbusto.jpg" alt="" width="420" height="208"></div>
+  <div class="arbusto a5 camada" data-prof="4"><img src="/assets/natal-arbusto.jpg" alt="" width="420" height="208"></div>
+  <div class="arbusto a3 camada" data-prof="12"><img src="/assets/natal-arbusto.jpg" alt="" width="420" height="208"></div>
+  <div class="neblina" aria-hidden="true"></div>
   <div class="presentes camada" data-prof="12"><img src="/assets/natal-presentes.jpg" alt="" width="360" height="260"></div>
 
 </section>
