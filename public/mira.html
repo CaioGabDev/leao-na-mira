@@ -7,6 +7,8 @@
 <meta name="description" content="Ranking oficial da Campanha de Natal MIRA — Caixa Surpresa, de 01 a 21 de dezembro.">
 <meta name="theme-color" content="#070608">
 <link rel="icon" href="/assets/mira-logo.png">
+<link rel="preload" as="image" href="/assets/natal-caixa.jpg">
+<link rel="preload" as="image" href="/assets/natal-titulo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,28 +16,34 @@
   /* ===========================================================================
      CAMPANHA DE NATAL MIRA — CAIXA SURPRESA
      Página pública: não usa /assets/theme.css porque o gate de login só libera
-     esta página, a API do ranking e o logo. Por isso tudo aqui é embutido: a
-     caixa, o pódio e os ícones são SVG/CSS, e a neve é um <canvas>.
-     Nada aqui escreve: é só leitura do /api/mira/ranking. Números da regra,
-     período e contagem regressiva vêm da API — não há valor de cabeça na tela.
+     esta página, a API do ranking, o logo e a arte (assets/natal-*.jpg).
+
+     O topo é a arte da campanha DESMONTADA em camadas: Papai Noel, título e
+     caixa são recortes da arte original, mostrados no tamanho nativo (por isso
+     ficam nítidos) e com a borda esfumada por máscara. Atrás deles, a mesma
+     arte inteira, pequena e desfocada — é ela que faz os recortes "sumirem" no
+     fundo. O pódio NÃO é da arte: é o ranking de verdade, desenhado pra parecer
+     com ela. As camadas seguem o mouse em profundidades diferentes.
+
+     Nada aqui escreve: é só leitura do /api/mira/ranking. Regras, período e
+     contagem vêm da API.
      =========================================================================== */
   :root {
     --ink: #070608;
-    --card: rgba(16, 10, 12, .86);
+    --card: rgba(16, 10, 12, .84);
     --card-solida: #120b0d;
     --borda: rgba(255, 45, 68, .28);
     --line: #2a1a1e;
     --red: #e32636;
     --red-bright: #ff2d44;
-    --red-deep: #8f0d1c;
     --gold: #f2c25b;
-    --gold-deep: #b07a1c;
     --silver: #d9dde3;
     --bronze: #d58a4f;
     --white: #f7f4f5;
     --gray: #b4aaae;
     --dim: #82767a;
     --cond: "Barlow Condensed", "Arial Narrow", Inter, sans-serif;
+    --w: clamp(400px, 31vw, 560px);   /* largura da coluna do meio (título e caixa) */
   }
   * { box-sizing: border-box; }
   /* vários blocos têm display próprio; sem isto o `hidden` não esconderia */
@@ -45,34 +53,39 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     position: relative;
-    background:
-      radial-gradient(900px 520px at 50% 18%, rgba(170, 14, 32, .32), transparent 65%),
-      radial-gradient(700px 500px at 100% 60%, rgba(120, 8, 22, .22), transparent 60%),
-      radial-gradient(700px 500px at 0% 90%, rgba(120, 8, 22, .18), transparent 60%),
-      var(--ink);
+    background: var(--ink);
     color: var(--white);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
+  /* A arte desfocada acompanha a página inteira, bem apagada: é o que costura o
+     topo com o resto. Fica presa na tela, então nunca "acaba" no meio. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(7,6,8,.80), rgba(7,6,8,.90)),
+      url(/assets/natal-fundo.jpg) center / cover no-repeat;
+  }
   ::selection { background: var(--red); color: var(--white); }
   a { color: inherit; }
-  h1, h2, h3 { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
   :where(a, button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
   .num { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-  /* a neve fica atrás de tudo e não pega clique */
-  #neve { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  /* a neve passa POR CIMA das camadas (é isso que dá profundidade), sem pegar clique */
+  #neve { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
   .tudo { position: relative; z-index: 1; }
 
-  /* ---------- topo ---------- */
+  /* ---------- topo (menu) ---------- */
   .topo {
     position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 12px max(16px, 5%);
-    background: linear-gradient(180deg, rgba(7,6,8,.94), rgba(7,6,8,.78));
-    border-bottom: 1px solid rgba(255,45,68,.22);
+    background: linear-gradient(180deg, rgba(7,6,8,.95), rgba(7,6,8,.80));
+    border-bottom: 1px solid rgba(255,45,68,.24);
     backdrop-filter: blur(8px);
   }
   .brand { display: flex; flex-direction: column; align-items: center; width: 124px; text-decoration: none; flex: none; }
@@ -102,168 +115,276 @@
   }
   .entrar:hover { background: rgba(227,38,54,.16); box-shadow: 0 0 18px rgba(255,45,68,.35); }
 
-  /* ---------- topo: a arte da campanha ----------
-     A arte é a imagem de referência, sem a faixa do menu (o menu de verdade
-     fica no lugar). O botão e o pódio desenhados nela ganham um link invisível
-     exatamente em cima: as posições são em % da imagem, então acompanham
-     qualquer largura de tela. Medidas na arte de 1600x810:
-       botão  x 563..1041, y 693..777     pódio  x 1100..1580, y 145..670 */
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .arte { position: relative; max-width: 1920px; margin: 0 auto; line-height: 0; }
-  .arte img { display: block; width: 100%; height: auto; }
-  .ponto { position: absolute; display: block; transition: box-shadow .2s, background .2s; }
-  .ponto-cta { left: 35.19%; top: 85.56%; width: 29.88%; height: 10.37%; border-radius: 999px; }
-  .ponto-cta:hover, .ponto-cta:focus-visible { background: rgba(255,45,68,.08); box-shadow: 0 0 36px rgba(255,45,68,.6), 0 0 0 2px rgba(255,45,68,.35); }
-  .ponto-ranking { left: 68.75%; top: 17.9%; width: 30%; height: 64.8%; border-radius: 20px; }
-  .ponto-ranking:hover { background: rgba(255,45,68,.04); }
+  /* ---------- palco: a arte em camadas ---------- */
+  .palco { position: relative; overflow: hidden; isolation: isolate; }
+  /* a arte inteira desfocada, mais viva aqui do que no resto da página */
+  .palco-fundo {
+    position: absolute; inset: -40px; z-index: -2;
+    background: url(/assets/natal-fundo.jpg) center 30% / cover no-repeat;
+    opacity: .75;
+  }
+  .palco-fundo::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 45%, transparent 0%, rgba(7,6,8,.35) 70%, rgba(7,6,8,.75) 100%),
+      linear-gradient(180deg, rgba(7,6,8,.15) 0%, rgba(7,6,8,0) 60%, var(--ink) 100%);
+  }
+  .palco-dentro {
+    position: relative; max-width: 1680px; margin: 0 auto;
+    padding: 18px 2% 110px;
+    min-height: clamp(720px, 48vw, 900px);
+  }
+  .camada { will-change: transform; }
+  /* só as imagens da arte (filhas diretas da camada); as fotos do pódio ficam de fora */
+  .camada > img, .flutua > img { display: block; width: 100%; height: auto; }
 
-  /* ---------- faixa da contagem ---------- */
-  .contagem-faixa {
-    max-width: 1060px; margin: 0 auto; padding: 30px max(16px, 5%) 4px;
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  /* Papai Noel: preso na esquerda, some pra direita e pro alto */
+  .noel {
+    position: absolute; left: 0; bottom: 64px; z-index: 1;
+    height: calc(100% - 100px); max-height: 900px; aspect-ratio: 520 / 805;
   }
+  .noel img {
+    height: 100%; width: auto;
+    -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 99%), linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, #000 72%, transparent 99%), linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  /* o meio: título, caixa, contagem e o botão */
+  .centro {
+    position: relative; z-index: 3; width: var(--w); margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .titulo { width: 116%; margin-top: -10px; }
+  .titulo img {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 11%, #000 89%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 11%, #000 89%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .caixa { position: relative; width: 100%; margin-top: -7%; }
+  .caixa::before {
+    /* a luz que pulsa atrás da caixa */
+    content: ""; position: absolute; left: 12%; right: 12%; top: 18%; bottom: 10%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(255,45,68,.55), transparent);
+    filter: blur(20px); animation: pulsa 3.2s ease-in-out infinite;
+  }
+  .caixa .flutua { animation: flutua 6s ease-in-out infinite; }
+  .caixa img {
+    -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 68%, transparent 100%);
+    mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 68%, transparent 100%);
+  }
+  @keyframes flutua { 50% { transform: translateY(-12px); } }
+  @keyframes pulsa { 50% { opacity: .45; transform: scale(.92); } }
+
   .status {
-    display: inline-flex; align-items: center; gap: 12px;
-    font-family: var(--cond); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
-    font-size: clamp(28px, 4.2vw, 42px); line-height: 1;
+    display: inline-flex; align-items: center; gap: 10px; margin-top: -6px;
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(10,6,8,.82); border: 1px solid rgba(242,194,91,.45);
+    font-family: var(--cond); font-weight: 700; font-size: 17px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--gold);
   }
-  .status .marca { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px rgba(242,194,91,.8); }
-  .status.durante .marca { background: var(--red-bright); box-shadow: 0 0 12px rgba(255,45,68,.8); animation: pisca 1.6s ease-in-out infinite; }
+  .status .marca { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px rgba(242,194,91,.9); }
+  .status.durante { color: var(--white); border-color: rgba(255,45,68,.6); }
+  .status.durante .marca { background: var(--red-bright); box-shadow: 0 0 10px rgba(255,45,68,.9); animation: pisca 1.6s ease-in-out infinite; }
   .status.depois .marca { display: none; }
-  .status.depois { color: var(--gold); }
-  .status-sub { margin: 0; max-width: 600px; color: #d5cbcf; font-size: 16px; line-height: 1.55; }
-  .status-sub b { color: var(--gold); font-weight: 600; }
-  .periodo {
-    display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px;
-    font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .06em; text-transform: uppercase;
-  }
-  .periodo .seta { color: var(--red-bright); }
-  .periodo .fuso { font-family: Inter, sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--dim); }
-  .contagem { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .contagem-rotulo { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
-  .contagem-caixas { display: flex; gap: 10px; }
+  .contagem { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .contagem-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #d3c9cd; text-shadow: 0 1px 6px #000; }
+  .contagem-caixas { display: flex; gap: 8px; }
   .cc {
-    min-width: 84px; padding: 10px 12px 9px; text-align: center; border-radius: 12px;
-    background: var(--card); border: 1px solid var(--borda);
-    box-shadow: 0 0 22px rgba(227,38,54,.12) inset;
+    min-width: 74px; padding: 9px 10px 8px; text-align: center; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(30,10,14,.92), rgba(10,6,8,.92));
+    border: 1px solid rgba(255,45,68,.4);
+    box-shadow: 0 0 18px rgba(255,45,68,.18), inset 0 0 14px rgba(255,45,68,.12);
   }
-  .cc b { display: block; font-family: var(--cond); font-weight: 700; font-size: 40px; line-height: 1; }
-  .cc span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .cc b { display: block; font-family: var(--cond); font-weight: 700; font-size: 36px; line-height: 1; }
+  .cc b.virou { animation: virou .35s ease-out; }
+  @keyframes virou { from { transform: translateY(-5px); opacity: .3; } }
+  .cc span { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .periodo { margin-top: 2px; font-size: 13px; color: var(--gray); text-shadow: 0 1px 6px #000; }
+  .periodo b { font-family: var(--cond); font-size: 16px; letter-spacing: .06em; color: var(--white); }
+  .periodo .seta { color: var(--red-bright); }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px;
+    padding: 15px 30px 15px 36px; border-radius: 999px; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: 24px; letter-spacing: .05em; text-transform: uppercase;
+    background: linear-gradient(180deg, #3a0910, #16070a);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 30px rgba(255,45,68,.5), inset 0 0 18px rgba(255,45,68,.28);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(255,45,68,.2), 0 0 42px rgba(255,45,68,.7), inset 0 0 18px rgba(255,45,68,.32); }
+  .cta svg { color: var(--red-bright); transition: transform .2s; }
+  .cta:hover svg { transform: translateX(4px); }
+
+  /* ---------- o pódio de verdade, no lugar do pódio da arte ---------- */
+  .podio-palco {
+    position: absolute; z-index: 2; right: 3%; top: 15%;
+    width: clamp(360px, 27vw, 500px);
+  }
+  .rotulo-arte {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 0 auto 34px; width: fit-content; padding: 12px 30px; border-radius: 16px; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: clamp(22px, 1.8vw, 30px); letter-spacing: .03em; text-transform: uppercase;
+    background: linear-gradient(180deg, #1d0b0f, #0b0608);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.45);
+  }
+  /* o biquinho embaixo do rótulo, como na arte */
+  .rotulo-arte::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
+    background: #0b0608; border-right: 2px solid var(--red-bright); border-bottom: 2px solid var(--red-bright);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .rotulo-arte svg { color: var(--gold); flex: none; }
+  .ph { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 12px; padding: 0 6px; }
+  .ph-lugar { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+  .ph-lugar.p1 { order: 2; } .ph-lugar.p2 { order: 1; } .ph-lugar.p3 { order: 3; }
+  .ph-coroa { margin-bottom: -4px; animation: coroa 3s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(242,194,91,.7)); }
+  @keyframes coroa { 50% { transform: translateY(-4px) rotate(-3deg); } }
+  .ph-foto {
+    display: flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+    background: var(--card-solida); border: 3px solid var(--borda);
+    font-family: var(--cond); font-weight: 800; font-size: 30px; color: var(--dim);
+  }
+  .p1 .ph-foto { width: 82px; height: 82px; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242,194,91,.15), 0 0 24px rgba(242,194,91,.45); }
+  .p2 .ph-foto { border-color: var(--silver); box-shadow: 0 0 16px rgba(217,221,227,.25); }
+  .p3 .ph-foto { border-color: var(--bronze); box-shadow: 0 0 16px rgba(213,138,79,.3); }
+  .ph-nome {
+    margin-top: 7px; max-width: 100%;
+    font-family: var(--cond); font-weight: 700; font-size: 18px; line-height: 1.1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 8px #000;
+  }
+  .ph-pts { font-family: var(--cond); font-weight: 800; font-size: 22px; line-height: 1.1; text-shadow: 0 1px 8px #000; }
+  .p1 .ph-pts { color: var(--gold); font-size: 26px; }
+  .ph-pts small { font-family: Inter, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--dim); margin-left: 3px; }
+  .ph-lugar.vago .ph-nome, .ph-lugar.vago .ph-pts { color: var(--dim); }
+  .ph .vivo { margin: 4px 0 0; }
+  .linha .arroba .vivo { margin: 0 6px 0 0; padding: 1px 5px; font-size: 9px; }
+
+  /* o cilindro: corpo escuro metálico, aro de metal com neve em cima e a borda acesa embaixo */
+  .cil {
+    position: relative; width: 100%; height: var(--h); margin-top: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(90deg, #060506 0%, #2c2a30 13%, #16151a 30%, #08070a 55%, #1d1c21 84%, #060506 100%);
+    border-radius: 0 0 10px 10px;
+    box-shadow: inset 0 -3px 0 rgba(255,45,68,.9), 0 14px 30px rgba(0,0,0,.6);
+    transition: transform .25s;
+  }
+  .cil::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 28px; border-radius: 50%;
+    background:
+      radial-gradient(ellipse 40% 34% at 50% 46%, rgba(255,255,255,.95), rgba(230,236,242,.55) 45%, transparent 75%),
+      radial-gradient(ellipse 47% 40% at 50% 50%, #1c1a1f 0 92%, transparent 100%),
+      linear-gradient(180deg, var(--aro1), var(--aro2));
+    box-shadow: 0 0 14px var(--brilho);
+  }
+  .ph-lugar:hover .cil { transform: translateY(-4px); }
+  .p1 .cil { --h: 190px; --aro1: #fff1c2; --aro2: #a8731a; --brilho: rgba(242,194,91,.45); }
+  .p2 .cil { --h: 146px; --aro1: #f4f6f8; --aro2: #7f858d; --brilho: rgba(217,221,227,.3); }
+  .p3 .cil { --h: 124px; --aro1: #f3c49a; --aro2: #84461d; --brilho: rgba(213,138,79,.35); }
+  .lugar { position: relative; display: flex; align-items: center; justify-content: center; }
+  .lugar svg { position: absolute; width: 90px; height: 90px; }
+  .lugar b { position: relative; font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 54px; line-height: 1; }
+  .p1 .lugar { color: var(--gold); } .p1 .lugar b { font-size: 68px; text-shadow: 0 0 20px rgba(242,194,91,.55); }
+  .p1 .lugar svg { width: 112px; height: 112px; }
+  .p2 .lugar { color: var(--silver); }
+  .p3 .lugar { color: var(--bronze); }
+  /* a base com o M, como na arte */
+  .ph-base {
+    position: relative; height: 56px; margin: -2px -16px 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #1c1418 0%, #0b0809 60%, #050405 100%);
+    border-top: 2px solid var(--red-bright); border-radius: 4px 4px 22px 22px;
+    box-shadow: 0 -8px 26px rgba(255,45,68,.35), inset 0 4px 14px rgba(255,45,68,.2), 0 18px 30px rgba(0,0,0,.6);
+  }
+  .ph-base span {
+    font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 40px; line-height: 1;
+    background: linear-gradient(180deg, #ff6b7a, #c4071d); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255,45,68,.6));
+  }
   .ao-vivo-agora {
-    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    display: flex; width: fit-content; align-items: center; gap: 8px; margin: 16px auto 0;
     padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: rgba(10,6,8,.85); border: 1px solid rgba(255,45,68,.45);
   }
-  /* no celular a arte é cortada sem o botão desenhado: o botão vira de verdade */
-  .cta {
-    display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 6px;
-    padding: 15px 26px; border-radius: 999px; text-decoration: none;
-    font-family: var(--cond); font-weight: 700; font-size: 21px; letter-spacing: .05em; text-transform: uppercase;
-    background: linear-gradient(180deg, #3a0910, #16070a);
-    border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 28px rgba(255,45,68,.45), inset 0 0 18px rgba(255,45,68,.25);
+
+  /* enfeites da arte nos cantos */
+  .presentes { position: absolute; right: 0; bottom: 18px; z-index: 3; width: clamp(220px, 19vw, 360px); pointer-events: none; }
+  .presentes img {
+    -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 55%, transparent 100%);
   }
-  .cta svg { color: var(--red-bright); }
+  .galho { position: absolute; right: 0; top: 0; z-index: 3; width: 150px; pointer-events: none; }
+  .galho img {
+    -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%);
+  }
+  .galho.esq { right: auto; left: 0; transform: scaleX(-1); }
+  .galho.esq img { -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 50%, transparent 100%); }
+
+  /* o chão de neve que fecha o palco e emenda com a página */
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 120px; pointer-events: none; }
+  .chao svg { display: block; width: 100%; height: 100%; }
 
   /* ---------- seções ---------- */
-  main { max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
-  section[id] { scroll-margin-top: 80px; }
-  .secao { margin-top: 56px; }
-  .faixa {
-    display: flex; justify-content: center; margin-bottom: 28px;
-  }
+  main { position: relative; max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
+  section[id] { scroll-margin-top: 90px; }
+  .secao { margin-top: 64px; }
+  .faixa { display: flex; justify-content: center; margin-bottom: 30px; }
   .faixa h2 {
     position: relative; display: inline-flex; align-items: center; gap: 12px;
-    padding: 12px 28px; border-radius: 16px;
+    padding: 12px 30px; border-radius: 16px;
     font-family: var(--cond); font-weight: 700; font-size: clamp(24px, 4vw, 32px); letter-spacing: .04em; text-transform: uppercase;
-    background: linear-gradient(180deg, #1d0b0f, #0d0709);
+    background: linear-gradient(180deg, #1d0b0f, #0b0608);
     border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.35);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.4);
+  }
+  .faixa h2::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
+    background: #0b0608; border-right: 2px solid var(--red-bright); border-bottom: 2px solid var(--red-bright);
+    transform: translateX(-50%) rotate(45deg);
   }
   .faixa h2 svg { color: var(--gold); flex: none; }
-  .faixa-sub { margin: -14px 0 26px; text-align: center; color: var(--gray); font-size: 13px; }
+  .faixa-sub { margin: -14px 0 24px; text-align: center; color: var(--gray); font-size: 13px; }
 
-  /* ---------- pódio ---------- */
-  .podio { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 14px; }
-  .degrau { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-  .degrau.p1 { order: 2; } .degrau.p2 { order: 1; } .degrau.p3 { order: 3; }
-  .cartao {
-    position: relative; text-align: center; min-width: 0;
-    background: var(--card); border: 1px solid var(--borda); border-radius: 14px;
-    padding: 18px 12px 16px; margin-bottom: 22px;
-    transition: transform .25s, border-color .25s;
+  /* aparece subindo quando entra na tela (só com JS; sem JS fica tudo visível) */
+  .js .revela { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .js .revela.visivel { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .revela { opacity: 1; transform: none; transition: none; } }
+
+  /* ---------- classificação geral ---------- */
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .linha {
+    display: grid; grid-template-columns: 44px 46px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 18px;
+    transition: border-color .2s, transform .2s;
   }
-  .cartao:hover { transform: translateY(-4px); border-color: rgba(255,45,68,.7); }
-  .p1 .cartao { border-color: rgba(242,194,91,.6); box-shadow: 0 0 34px rgba(242,194,91,.14), 0 0 0 1px rgba(242,194,91,.2) inset; padding-top: 26px; }
-  .coroa { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); filter: drop-shadow(0 0 10px rgba(242,194,91,.6)); }
-  .cartao .foto {
-    display: block; width: 70px; height: 70px; margin: 0 auto 12px;
-    border-radius: 50%; object-fit: cover; background: var(--card-solida);
-    border: 2px solid var(--borda);
-  }
-  .p1 .foto { width: 92px; height: 92px; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242,194,91,.14), 0 0 22px rgba(242,194,91,.35); }
-  .p2 .foto { border-color: var(--silver); }
-  .p3 .foto { border-color: var(--bronze); }
-  .cartao .nome { font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cartao .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
-  .cartao .pts { margin-top: 10px; font-family: var(--cond); font-weight: 800; font-size: 30px; line-height: 1; }
-  .p1 .cartao .pts { color: var(--gold); font-size: 36px; }
+  .linha:hover { border-color: rgba(255,45,68,.5); transform: translateX(3px); }
+  .linha .pos { font-family: var(--cond); font-weight: 800; font-style: italic; font-size: 24px; color: var(--red-bright); text-align: center; }
+  .linha img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--card-solida); border: 2px solid var(--line); }
+  .linha .quem { min-width: 0; }
+  .linha .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha .pts { font-family: var(--cond); font-weight: 800; font-size: 26px; white-space: nowrap; }
   .pts small { font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--dim); margin-left: 4px; }
-
-  /* o pedestal: um cilindro escuro com a borda acesa e neve no topo */
-  .pedestal {
-    position: relative; height: var(--h, 110px);
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(90deg, #0b0809 0%, #241015 38%, #2e1219 52%, #120a0c 100%);
-    border: 1px solid rgba(255,45,68,.35); border-top: none; border-radius: 0 0 12px 12px;
-    box-shadow: inset 0 -3px 0 rgba(255,45,68,.75), 0 12px 34px rgba(227,38,54,.22);
-  }
-  .pedestal::before {
-    content: ""; position: absolute; left: -1px; right: -1px; top: -15px; height: 30px; border-radius: 50%;
-    background: radial-gradient(ellipse at 50% 35%, #ffffff 0 38%, #e3e8ee 55%, #a9b0b9 72%, #3a1a20 74%, #1a0c0f 100%);
-    box-shadow: 0 0 0 1px rgba(255,45,68,.35);
-  }
-  .p1 .pedestal { --h: 150px; }
-  .p2 .pedestal { --h: 112px; }
-  .p3 .pedestal { --h: 88px; }
-  .lugar { position: relative; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
-  .lugar svg { position: absolute; width: 86px; height: 86px; }
-  .lugar b { position: relative; font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 50px; line-height: 1; }
-  .p1 .lugar { color: var(--gold); } .p1 .lugar b { font-size: 62px; text-shadow: 0 0 18px rgba(242,194,91,.5); }
-  .p1 .lugar svg { width: 104px; height: 104px; }
-  .p2 .lugar { color: var(--silver); }
-  .p3 .lugar { color: var(--bronze); }
+  .linha.m1 { border-color: rgba(242,194,91,.55); background: linear-gradient(90deg, rgba(242,194,91,.1), var(--card) 40%); }
+  .linha.m1 .pos, .linha.m1 .pts { color: var(--gold); } .linha.m1 img { border-color: var(--gold); }
+  .linha.m2 { border-color: rgba(217,221,227,.35); } .linha.m2 .pos { color: var(--silver); } .linha.m2 img { border-color: var(--silver); }
+  .linha.m3 { border-color: rgba(213,138,79,.4); } .linha.m3 .pos { color: var(--bronze); } .linha.m3 img { border-color: var(--bronze); }
 
   .vivo {
     display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: middle;
     font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--red-bright);
-    border: 1px solid rgba(255,45,68,.45); border-radius: 4px; padding: 2px 6px;
+    border: 1px solid rgba(255,45,68,.45); border-radius: 4px; padding: 2px 6px; background: rgba(10,6,8,.7);
   }
-  .cartao .vivo { margin: 8px 0 0; }
   .live-dot { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--red-bright); box-shadow: 0 0 8px rgba(255,45,68,.7); animation: pisca 1.6s ease-in-out infinite; }
   @keyframes pisca { 50% { opacity: .3; } }
-  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
-
-  /* ---------- lista do 4º em diante ---------- */
-  .lista-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 40px 0 12px; }
-  .lista-topo h3 { font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; }
-  .lista-topo span { font-size: 12px; color: var(--dim); }
-  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .linha {
-    display: grid; grid-template-columns: 40px 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px;
-    transition: border-color .2s;
-  }
-  .linha:hover { border-color: rgba(255,45,68,.5); }
-  .linha .pos { font-family: var(--cond); font-weight: 800; font-style: italic; font-size: 22px; color: var(--red-bright); text-align: center; }
-  .linha img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card-solida); border: 1px solid var(--line); }
-  .linha .quem { min-width: 0; }
-  .linha .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .linha .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .linha .pts { font-family: var(--cond); font-weight: 800; font-size: 24px; white-space: nowrap; }
 
   .vazio {
-    text-align: center; color: var(--gray); padding: 44px 16px; line-height: 1.6;
+    text-align: center; color: var(--gray); padding: 40px 16px; line-height: 1.6;
     background: var(--card); border: 1px dashed var(--borda); border-radius: 14px;
   }
   .vazio b { display: block; margin-bottom: 4px; font-family: var(--cond); font-size: 24px; letter-spacing: .04em; text-transform: uppercase; color: var(--white); }
@@ -275,19 +396,21 @@
     padding: 26px 18px 22px; border-radius: 16px;
     background: linear-gradient(180deg, rgba(40,10,16,.9), rgba(14,8,10,.92));
     border: 1px solid var(--borda);
+    transition: transform .25s, border-color .25s, box-shadow .25s;
   }
+  .regra:hover { transform: translateY(-5px); border-color: rgba(255,45,68,.7); box-shadow: 0 16px 40px rgba(227,38,54,.18); }
   .regra::after {
     content: ""; position: absolute; left: 50%; top: -60px; width: 180px; height: 120px; transform: translateX(-50%);
-    background: radial-gradient(closest-side, rgba(255,45,68,.22), transparent); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,45,68,.24), transparent); pointer-events: none;
   }
   .regra .icone {
     display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%;
     color: var(--gold); background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35);
   }
-  .regra .vale { margin-top: 14px; font-family: var(--cond); font-weight: 800; font-size: 52px; line-height: .95; color: var(--white); }
+  .regra .vale { margin-top: 14px; font-family: var(--cond); font-weight: 800; font-size: 54px; line-height: .95; color: var(--white); }
   .regra .vale small { font-size: 18px; font-weight: 700; letter-spacing: .1em; color: var(--red-bright); margin-left: 4px; }
   .regra h3 { margin-top: 8px; font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; }
-  .regra p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--gray); }
+  .regra p { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--gray); }
   .detalhes {
     list-style: none; margin: 18px 0 0; padding: 18px 20px; display: grid; gap: 10px;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
@@ -296,44 +419,57 @@
   .detalhes li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
   .detalhes li::before { content: "✦"; color: var(--red-bright); font-size: 12px; line-height: 1.75; }
 
-  /* ---------- prêmio ---------- */
+  /* ---------- prêmios ---------- */
   .premio {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px;
-    padding: 28px 32px; border-radius: 20px;
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 24px;
+    padding: 20px 32px 20px 12px; border-radius: 20px;
     background:
-      radial-gradient(400px 220px at 10% 50%, rgba(242,194,91,.12), transparent 70%),
-      linear-gradient(180deg, rgba(40,10,16,.9), rgba(14,8,10,.92));
+      radial-gradient(420px 260px at 18% 55%, rgba(255,45,68,.22), transparent 70%),
+      linear-gradient(180deg, rgba(40,10,16,.92), rgba(14,8,10,.94));
     border: 1px solid rgba(242,194,91,.4);
     box-shadow: 0 0 40px rgba(242,194,91,.08);
   }
-  .premio svg { width: 150px; height: auto; filter: drop-shadow(0 0 18px rgba(255,45,68,.4)); }
+  .premio-caixa img {
+    display: block; width: 100%; height: auto;
+    -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%);
+    animation: flutua 6s ease-in-out infinite;
+  }
   .premio .etiqueta { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
   .premio h3 {
     margin-top: 6px; font-family: var(--cond); font-style: italic; font-weight: 900; text-transform: uppercase;
     font-size: clamp(36px, 6vw, 60px); line-height: .95;
   }
   .premio h3 span { color: var(--red-bright); }
-  .premio p { margin: 12px 0 0; color: var(--gray); line-height: 1.6; max-width: 520px; }
+  .premio p { margin-top: 12px; color: var(--gray); line-height: 1.6; max-width: 520px; }
 
   /* ---------- rodapé ---------- */
   .rodape {
-    margin-top: 56px; padding: 22px 0 8px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; color: var(--dim); font-size: 12px;
+    margin-top: 64px; padding: 24px 0 8px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; color: var(--dim); font-size: 12px;
   }
+  .rodape img { height: 30px; width: auto; opacity: .85; }
   .rodape .aviso { color: var(--red-bright); }
 
-  /* ---------- telas médias ---------- */
-  @media (max-width: 1000px) {
+  @media (prefers-reduced-motion: reduce) {
+    .caixa::before, .caixa .flutua, .ph-coroa, .premio-caixa img, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
+  }
+
+  /* ---------- telas médias: o palco empilha ---------- */
+  @media (max-width: 1180px) {
     .menu { gap: 4px; }
     .menu a span { display: none; }
     .menu a { padding: 10px 12px; }
+    :root { --w: min(520px, 86vw); }
+    .palco-dentro { min-height: 0; padding: 10px 16px 120px; }
+    .noel { left: -6%; top: 0; bottom: auto; height: min(760px, 118vw); opacity: .6; z-index: 0; }
+    .podio-palco { position: relative; right: auto; top: auto; width: min(100%, 470px); margin: 54px auto 0; z-index: 3; }
+    .galho { width: 110px; }
+    .presentes { width: 200px; opacity: .85; }
   }
 
   /* ---------- celular ---------- */
-  @media (max-width: 760px) {
-    .arte .ponto { display: none; }
-    .cta { display: inline-flex; width: 100%; max-width: 360px; }
-  }
   @media (max-width: 640px) {
     .topo { gap: 8px; }
     .brand { width: 84px; }
@@ -342,49 +478,49 @@
     .menu a { padding: 8px; }
     .entrar { padding: 8px 12px; }
     .entrar span { display: none; }
-    .contagem-faixa { padding-top: 22px; gap: 10px; }
-    .status .marca { display: none; }
+    :root { --w: 92vw; }
+    .noel { left: -24%; height: 132vw; opacity: .72; }
+    .galho.esq { display: none; }
+    .galho { width: 90px; }
+    .presentes { width: 150px; bottom: 30px; opacity: .7; }
+    .status { font-size: 14px; padding: 6px 12px; }
+    .contagem-caixas { width: 100%; max-width: 360px; gap: 6px; }
     .contagem { width: 100%; }
-    .status-sub { font-size: 14px; }
-    .contagem-caixas { width: 100%; max-width: 360px; gap: 8px; }
     .cc { min-width: 0; flex: 1; padding: 8px 4px 7px; }
     .cc b { font-size: 30px; }
-    .secao { margin-top: 44px; }
-    .podio { gap: 6px; }
-    .cartao { padding: 14px 6px 12px; border-radius: 12px; margin-bottom: 18px; }
-    .p1 .cartao { padding-top: 22px; }
-    .cartao .foto { width: 50px; height: 50px; margin-bottom: 8px; }
-    .p1 .foto { width: 64px; height: 64px; }
-    .cartao .nome { font-size: 15px; }
-    .cartao .arroba { font-size: 10px; }
-    .cartao .pts { font-size: 21px; }
-    .p1 .cartao .pts { font-size: 25px; }
-    .pts small { display: block; margin: 3px 0 0; }
-    .coroa { width: 34px; top: -18px; }
-    .p1 .pedestal { --h: 104px; }
-    .p2 .pedestal { --h: 80px; }
-    .p3 .pedestal { --h: 64px; }
-    .lugar b { font-size: 34px; } .p1 .lugar b { font-size: 42px; }
-    .lugar svg { width: 58px; height: 58px; } .p1 .lugar svg { width: 72px; height: 72px; }
-    .linha { grid-template-columns: 28px 36px minmax(0, 1fr) auto; gap: 10px; padding: 9px 12px; }
-    .linha img { width: 36px; height: 36px; }
-    .linha .pts { font-size: 20px; }
-    .linha .pts small { display: inline; margin-left: 3px; }
+    .cta { width: 100%; max-width: 360px; font-size: 20px; padding: 14px 18px; }
+    .rotulo-arte { font-size: 20px; padding: 10px 20px; margin-bottom: 28px; }
+    .ph { gap: 6px; padding: 0; }
+    .ph-foto { width: 52px; height: 52px; font-size: 24px; }
+    .p1 .ph-foto { width: 64px; height: 64px; }
+    .ph-coroa { width: 36px; }
+    .ph-nome { font-size: 15px; }
+    .ph-pts { font-size: 18px; } .p1 .ph-pts { font-size: 21px; }
+    .ph-pts small { display: none; }
+    .p1 .cil { --h: 140px; } .p2 .cil { --h: 106px; } .p3 .cil { --h: 90px; }
+    .lugar b { font-size: 38px; } .p1 .lugar b { font-size: 48px; }
+    .lugar svg { width: 64px; height: 64px; } .p1 .lugar svg { width: 80px; height: 80px; }
+    .ph-base { height: 44px; margin: -2px -8px 0; } .ph-base span { font-size: 30px; }
+    .secao { margin-top: 48px; }
+    .linha { grid-template-columns: 30px 38px minmax(0, 1fr) auto; gap: 10px; padding: 9px 12px; }
+    .linha img { width: 38px; height: 38px; }
+    .linha .pts { font-size: 21px; }
     .regras { grid-template-columns: 1fr; }
     .regra { display: grid; grid-template-columns: auto 1fr; text-align: left; align-items: center; gap: 4px 16px; padding: 18px; }
     .regra .icone { grid-row: span 3; }
     .regra .vale { margin-top: 0; font-size: 40px; }
     .regra h3 { margin-top: 0; font-size: 19px; }
     .regra p { margin-top: 0; }
-    .premio { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 24px 18px; gap: 14px; }
-    .premio svg { width: 120px; }
+    .premio { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 12px 18px 26px; gap: 4px; }
+    .premio-caixa { width: min(280px, 80%); }
   }
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js');</script>
 <canvas id="neve" aria-hidden="true"></canvas>
 
-<!-- louros e coroa do pódio, desenhados uma vez e reaproveitados -->
+<!-- louros, coroa e degradês, desenhados uma vez e reaproveitados -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="louro" viewBox="0 0 100 100">
@@ -411,15 +547,6 @@
         <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
       </g>
     </symbol>
-    <linearGradient id="frente" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d0142a"/><stop offset=".55" stop-color="#8e0a19"/><stop offset="1" stop-color="#4a0510"/>
-    </linearGradient>
-    <linearGradient id="tampaCor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e01b31"/><stop offset="1" stop-color="#7d0816"/>
-    </linearGradient>
-    <linearGradient id="fita" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9a6514"/><stop offset=".35" stop-color="#f7d27a"/><stop offset=".6" stop-color="#e4ae46"/><stop offset="1" stop-color="#8c5a10"/>
-    </linearGradient>
     <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c25b"/><stop offset="1" stop-color="#9a6514"/>
     </linearGradient>
@@ -435,7 +562,7 @@
 <div class="tudo">
 <header class="topo">
   <a class="brand" href="#inicio" aria-label="MIRA Agency — início">
-    <img src="/assets/mira-logo.png" alt="MIRA" width="92" height="42">
+    <img src="/assets/mira-logo.png" alt="MIRA" width="124" height="50">
     <span>AGENCY</span>
   </a>
   <nav class="menu" aria-label="Seções">
@@ -462,63 +589,92 @@
   </a>
 </header>
 
-<section class="arte" id="inicio">
-  <h1 class="sr-only">Campanha de Natal MIRA — Caixa Surpresa</h1>
-  <picture>
-    <source media="(max-width: 760px)" srcset="/assets/natal-hero-celular.jpg" width="960" height="685">
-    <img src="/assets/natal-hero.jpg" width="1600" height="810" fetchpriority="high"
-      alt="Campanha de Natal MIRA: Papai Noel sniper, a caixa de presente com o M da MIRA e o pódio do ranking">
-  </picture>
-  <a class="ponto ponto-cta" href="#como-funciona" aria-label="Participe da campanha"></a>
-  <a class="ponto ponto-ranking" href="#ranking" aria-label="Ranking da campanha"></a>
-</section>
+<section class="palco" id="inicio" aria-labelledby="tituloCampanha">
+  <div class="palco-fundo camada" data-prof="-14"></div>
+  <div class="galho esq camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
+  <div class="galho camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
 
-<section class="contagem-faixa" aria-label="Situação da campanha">
-  <div class="status" id="status" aria-live="polite"><span class="marca"></span><span id="statusTexto">Carregando…</span></div>
-  <p class="status-sub" id="statusSub"></p>
-  <div class="periodo" id="periodo"></div>
-  <div class="contagem" id="contagem" hidden>
-    <div class="contagem-rotulo" id="contagemRotulo"></div>
-    <div class="contagem-caixas" role="timer" aria-live="off">
-      <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
-      <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
-      <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
-      <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
+  <div class="noel camada" data-prof="-22">
+    <img src="/assets/natal-noel.jpg" alt="Papai Noel sniper da MIRA" width="520" height="805" fetchpriority="high">
+  </div>
+
+  <div class="palco-dentro">
+    <div class="centro">
+      <h1 class="sr-only" id="tituloCampanha">Campanha de Natal MIRA — Caixa Surpresa</h1>
+      <div class="titulo camada" data-prof="8"><img src="/assets/natal-titulo.jpg" alt="" width="650" height="256" fetchpriority="high"></div>
+      <div class="caixa camada" data-prof="16">
+        <div class="flutua"><img src="/assets/natal-caixa.jpg" alt="A caixa surpresa da MIRA" width="600" height="460"></div>
+      </div>
+
+      <div class="status" id="status" aria-live="polite"><span class="marca"></span><span id="statusTexto">Carregando…</span></div>
+      <div class="contagem" id="contagem" hidden>
+        <div class="contagem-rotulo" id="contagemRotulo"></div>
+        <div class="contagem-caixas" role="timer" aria-live="off">
+          <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
+          <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
+          <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
+          <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
+        </div>
+        <div class="periodo" id="periodo"></div>
+      </div>
+      <a class="cta" href="#como-funciona">Participe da campanha
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="podio-palco camada" data-prof="-8" aria-label="Top 3 da campanha">
+      <a class="rotulo-arte" href="#ranking">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>
+        <span id="tituloRankingTexto">Ranking da campanha</span>
+      </a>
+      <div class="ph" id="podio"></div>
+      <div class="ph-base" aria-hidden="true"><span>M</span></div>
+      <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
     </div>
   </div>
-  <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
-  <a class="cta" href="#como-funciona">Participe da campanha
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-  </a>
+
+  <div class="presentes camada" data-prof="12"><img src="/assets/natal-presentes.jpg" alt="" width="360" height="260"></div>
+
+  <!-- chão de neve: fecha o palco e emenda com a página -->
+  <div class="chao" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="neveChao" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e9eef3" stop-opacity=".95"/>
+          <stop offset=".35" stop-color="#9aa3ad" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#070608" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="neveFundo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a1a20" stop-opacity=".0"/>
+          <stop offset=".5" stop-color="#170a0d" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#070608"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1440" height="120" fill="url(#neveFundo)"/>
+      <path d="M0 74 C90 58 170 70 260 62 C360 52 430 72 540 66 C650 60 720 46 820 56 C930 66 1000 74 1110 62 C1220 50 1300 64 1440 58 L1440 120 L0 120 Z" fill="url(#neveChao)" opacity=".55"/>
+      <path d="M0 92 C120 80 210 96 330 88 C450 80 540 98 660 90 C780 82 880 100 1000 92 C1120 84 1250 98 1440 88 L1440 120 L0 120 Z" fill="#070608"/>
+    </svg>
+  </div>
 </section>
 
 <main>
-  <section class="secao" id="ranking" aria-labelledby="tituloRanking">
+  <section class="secao revela" id="ranking" aria-labelledby="tituloLista">
     <div class="faixa">
-      <h2 id="tituloRanking">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>
-        <span id="tituloRankingTexto">Ranking da campanha</span>
+      <h2 id="tituloLista">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Classificação geral
       </h2>
     </div>
     <p class="faixa-sub" id="atualizadoTopo"></p>
-
-    <div class="podio" id="podio" aria-label="Top 3"></div>
-
+    <ol class="lista" id="lista"></ol>
     <div class="vazio" id="vazio" hidden>
       <b id="vazioTitulo">Esperando a campanha começar</b>
       <span id="vazioTexto">O ranking aparece aqui assim que as lives da campanha começarem a contar.</span>
     </div>
-
-    <div id="blocoLista" hidden>
-      <div class="lista-topo">
-        <h3>Classificação</h3>
-        <span>Desempate: diamantes, depois horas</span>
-      </div>
-      <ol class="lista" id="lista"></ol>
-    </div>
+    <p class="faixa-sub" style="margin:14px 0 0">Desempate: mais diamantes; depois, mais horas de live.</p>
   </section>
 
-  <section class="secao" id="como-funciona" aria-labelledby="tituloComo">
+  <section class="secao revela" id="como-funciona" aria-labelledby="tituloComo">
     <div class="faixa">
       <h2 id="tituloComo">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
@@ -529,22 +685,15 @@
     <ul class="detalhes" id="detalhes"></ul>
   </section>
 
-  <section class="secao" id="premio" aria-labelledby="tituloPremio">
+  <section class="secao revela" id="premio" aria-labelledby="tituloPremio">
     <div class="faixa">
       <h2 id="tituloPremio">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
-        Prêmio
+        Prêmios
       </h2>
     </div>
     <div class="premio">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <rect x="18" y="52" width="84" height="58" rx="4" fill="url(#frente)"/>
-        <rect x="12" y="38" width="96" height="18" rx="4" fill="url(#tampaCor)"/>
-        <rect x="52" y="38" width="16" height="72" fill="url(#fita)"/>
-        <path d="M60 38 C46 18 24 22 31 34 C36 42 50 40 60 38 Z M60 38 C74 18 96 22 89 34 C84 42 70 40 60 38 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1"/>
-        <path d="M14 42 Q14 34 22 34 L98 34 Q106 34 106 42 Q98 46 90 41 Q80 47 70 41 L50 41 Q40 47 30 41 Q22 46 14 42 Z" fill="#f4f7fa"/>
-        <text x="60" y="94" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="900" font-size="34" fill="#ffd27a">?</text>
-      </svg>
+      <div class="premio-caixa"><img src="/assets/natal-caixa.jpg" alt="" width="600" height="460" loading="lazy"></div>
       <div>
         <div class="etiqueta">Caixa surpresa</div>
         <h3>Valendo um <span>presente surpresa</span></h3>
@@ -554,9 +703,10 @@
   </section>
 
   <footer class="rodape">
+    <img src="/assets/mira-logo.png" alt="MIRA" width="66" height="30">
     <div id="atualizado">Carregando…</div>
     <div class="aviso" id="aviso" hidden>Sem conexão agora — mostrando os últimos dados.</div>
-    <div>MIRA Agency · Campanha de Natal</div>
+    <div>Campanha de Natal · MIRA Agency</div>
   </footer>
 </main>
 </div>
@@ -579,6 +729,7 @@
   const dois = n => String(n).padStart(2, '0');
   const $ = id => document.getElementById(id);
   const SVG = 'http://www.w3.org/2000/svg';
+  const calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // tudo que vem do TikTok entra por textContent/src — nunca por innerHTML
   function el(tag, classe, texto) {
@@ -624,42 +775,49 @@
     return p;
   }
 
+  // O pódio do palco: sempre três lugares, como na arte. Lugar sem ninguém
+  // ainda mostra "?" — antes da campanha começar é assim que ele fica.
   function desenharPodio(top) {
     const podio = $('podio');
     podio.replaceChildren();
-    top.forEach((s, i) => {
-      const d = el('div', 'degrau p' + (i + 1));
-      const cartao = el('div', 'cartao');
-      if (i === 0) cartao.append(usar('coroa', 44, 32, 'coroa'));
-      cartao.append(foto(s.avatar, 'foto'), el('div', 'nome', s.nome), el('div', 'arroba', '@' + s.arroba));
-      if (s.aoVivo) cartao.append(vivo());
-      cartao.append(pontos(s.total, 'pts'));
-
-      const pedestal = el('div', 'pedestal');
-      const lugar = el('div', 'lugar');
-      lugar.append(usar('louro', 86, 86), el('b', '', String(i + 1)));
-      pedestal.append(lugar);
-      pedestal.setAttribute('aria-label', (i + 1) + 'º lugar');
-
-      d.append(cartao, pedestal);
-      podio.append(d);
-    });
-    podio.hidden = top.length === 0;
+    for (let i = 0; i < 3; i++) {
+      const s = top[i];
+      const lugar = el('div', 'ph-lugar p' + (i + 1) + (s ? '' : ' vago'));
+      if (i === 0) lugar.append(usar('coroa', 48, 34, 'ph-coroa'));
+      if (s) {
+        lugar.append(foto(s.avatar, 'ph-foto'), el('div', 'ph-nome', s.nome));
+        if (s.aoVivo) lugar.append(vivo());
+        lugar.append(pontos(s.total, 'ph-pts'));
+      } else {
+        lugar.append(el('div', 'ph-foto', '?'), el('div', 'ph-nome', 'Aguardando'), el('div', 'ph-pts', '—'));
+      }
+      const cil = el('div', 'cil');
+      const num = el('div', 'lugar');
+      num.append(usar('louro', 90, 90), el('b', '', String(i + 1)));
+      cil.append(num);
+      cil.setAttribute('aria-label', (i + 1) + 'º lugar');
+      lugar.append(cil);
+      podio.append(lugar);
+    }
   }
 
-  function desenharLista(resto) {
+  // A classificação geral: todo mundo, do 1º ao último.
+  function desenharLista(ranking) {
     const lista = $('lista');
     lista.replaceChildren();
-    resto.forEach(s => {
-      const li = el('li', 'linha');
+    ranking.forEach(s => {
+      const li = el('li', 'linha' + (s.posicao <= 3 ? ' m' + s.posicao : ''));
       const quem = el('div', 'quem');
-      const nome = el('div', 'nome', s.nome);
-      if (s.aoVivo) nome.append(vivo());
-      quem.append(nome, el('div', 'arroba', '@' + s.arroba));
+      // o selo vai na linha do @: no nome, ele cortava o nome no celular
+      const arroba = el('div', 'arroba');
+      if (s.aoVivo) arroba.append(vivo());
+      arroba.append('@' + s.arroba);
+      quem.append(el('div', 'nome', s.nome), arroba);
       li.append(el('span', 'pos', dois(s.posicao)), foto(s.avatar), quem, pontos(s.total, 'pts'));
       lista.append(li);
     });
-    $('blocoLista').hidden = resto.length === 0;
+    lista.hidden = ranking.length === 0;
+    $('vazio').hidden = ranking.length > 0;
   }
 
   const ICONES = {
@@ -695,7 +853,7 @@
     const r = c.regras;
     const itens = [];
     if (c.inicio && c.fim) {
-      itens.push(`Vale o que acontecer de ${fmtDiaHora.format(c.inicio)} até ${fmtDiaHora.format(c.fim)} (horário de Brasília). Depois disso o ranking congela.`);
+      itens.push(`Vale o que acontecer de ${fmtDiaHora.format(c.inicio)} até ${fmtDiaHora.format(c.fim)} (horário de Brasília). Depois disso o ranking congela e a caixa abre.`);
     }
     itens.push('Só conta hora completa: 59 minutos somados ainda não valem, 60 valem 1 hora.');
     if (r) {
@@ -710,23 +868,19 @@
   // ---------- fase da campanha e contagem regressiva ----------
   // A caixa abre no FIM da campanha: é quando quem ganhou descobre o presente.
   // Antes de começar, a contagem vai até o início; valendo, até a caixa abrir.
-  const negrito = t => el('b', '', t);
   const FASES = {
     antes: {
       status: 'Esperando a campanha começar',
-      sub: () => ['Quando ela começar, cada live passa a contar ponto. A ', negrito('caixa surpresa'), ' só abre no fim, pra quem ganhar descobrir o presente.'],
       rotulo: 'A campanha começa em',
       vazio: ['Esperando a campanha começar', 'O ranking aparece aqui assim que as lives da campanha começarem a contar.']
     },
     durante: {
       status: 'Campanha valendo!',
-      sub: () => ['A ', negrito('caixa surpresa'), ' abre quando a campanha terminar: aí quem ganhou descobre o que tem dentro.'],
       rotulo: 'A caixa abre em',
       vazio: ['Ninguém pontuou ainda', 'O ranking aparece aqui assim que as primeiras lives da campanha somarem pontos.']
     },
     depois: {
       status: 'A caixa foi aberta! 🎁',
-      sub: () => ['Campanha encerrada. O ranking abaixo é o ', negrito('resultado final'), '.'],
       rotulo: '',
       vazio: ['Campanha encerrada', 'Nenhuma live pontuou no período da campanha.']
     }
@@ -741,7 +895,6 @@
     const t = FASES[fase];
     $('status').className = 'status ' + fase;
     $('statusTexto').textContent = t.status;
-    $('statusSub').replaceChildren(...t.sub());
     $('contagemRotulo').textContent = t.rotulo;
     $('contagem').hidden = fase === 'depois';
     $('tituloRankingTexto').textContent = fase === 'depois' ? 'Ranking final' : 'Ranking da campanha';
@@ -755,6 +908,14 @@
     if (anterior) carregar();
   }
 
+  function mostrar(id, valor) {
+    const b = $(id);
+    if (b.textContent === valor) return;
+    b.textContent = valor;
+    if (calma) return;
+    b.classList.remove('virou'); void b.offsetWidth; b.classList.add('virou');
+  }
+
   function relogio() {
     if (!campanha) return;
     const agora = Date.now();
@@ -763,10 +924,10 @@
     if (fase === 'depois') return;
     const alvo = fase === 'antes' ? campanha.inicio : campanha.fim;
     const s = Math.max(0, Math.floor((alvo - agora) / 1000));
-    $('ccD').textContent = dois(Math.floor(s / 86400));
-    $('ccH').textContent = dois(Math.floor(s % 86400 / 3600));
-    $('ccM').textContent = dois(Math.floor(s % 3600 / 60));
-    $('ccS').textContent = dois(s % 60);
+    mostrar('ccD', dois(Math.floor(s / 86400)));
+    mostrar('ccH', dois(Math.floor(s % 86400 / 3600)));
+    mostrar('ccM', dois(Math.floor(s % 3600 / 60)));
+    mostrar('ccS', dois(s % 60));
   }
   setInterval(relogio, 1000);
 
@@ -775,8 +936,8 @@
     if (c.inicio && c.fim) {
       campanha = { inicio: c.inicio, fim: c.fim };
       $('periodo').replaceChildren(
-        el('span', '', fmtDia.format(c.inicio)), el('span', 'seta', '→'), el('span', '', fmtDia.format(c.fim)),
-        el('span', 'fuso', 'horário de Brasília'));
+        el('b', '', fmtDia.format(c.inicio)), ' ', el('span', 'seta', '→'), ' ', el('b', '', fmtDia.format(c.fim)),
+        ' · horário de Brasília');
       relogio();
     }
     desenharRegras(c.regras);
@@ -784,8 +945,7 @@
 
     const ranking = dados.ranking || [];
     desenharPodio(ranking.slice(0, 3));
-    desenharLista(ranking.slice(3));
-    $('vazio').hidden = ranking.length > 0;
+    desenharLista(ranking);
 
     const noAr = ranking.filter(s => s.aoVivo).length;
     $('aoVivoAgora').hidden = noAr === 0;
@@ -795,6 +955,9 @@
     $('atualizado').textContent = quando ? 'Atualizado em ' + quando : 'Aguardando a primeira atualização';
     $('atualizadoTopo').textContent = quando ? 'Atualizado em ' + quando : '';
   }
+
+  // o pódio aparece com os "?" desde o primeiro instante, antes da API responder
+  desenharPodio([]);
 
   let temDados = false;
   async function carregar() {
@@ -828,18 +991,60 @@
     ['inicio', 'ranking', 'como-funciona', 'premio'].forEach(id => obs.observe($(id)));
   })();
 
+  // ---------- seções que sobem ao entrar na tela ----------
+  (function () {
+    const itens = document.querySelectorAll('.revela');
+    if (!('IntersectionObserver' in window)) { itens.forEach(i => i.classList.add('visivel')); return; }
+    const obs = new IntersectionObserver(entradas => {
+      entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    itens.forEach(i => obs.observe(i));
+  })();
+
+  // ---------- profundidade: as camadas seguem o mouse e a rolagem ----------
+  // Cada camada tem `data-prof` (em px): positivo vem junto com o mouse,
+  // negativo vai contra. Só transform, então a GPU faz o trabalho.
+  (function () {
+    if (calma) return;
+    const camadas = [...document.querySelectorAll('.camada[data-prof]')].map(e => ({ e, prof: Number(e.dataset.prof) }));
+    const palco = $('inicio');
+    let alvoX = 0, alvoY = 0, x = 0, y = 0, rolagem = 0, rodando = false;
+    const temMouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (temMouse) {
+      palco.addEventListener('pointermove', ev => {
+        const r = palco.getBoundingClientRect();
+        alvoX = ((ev.clientX - r.left) / r.width - .5) * 2;
+        alvoY = ((ev.clientY - r.top) / r.height - .5) * 2;
+        pedir();
+      });
+      palco.addEventListener('pointerleave', () => { alvoX = 0; alvoY = 0; pedir(); });
+    }
+    addEventListener('scroll', () => { rolagem = Math.min(window.scrollY, 1200); pedir(); }, { passive: true });
+    function pedir() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
+    function quadro() {
+      x += (alvoX - x) * .08;
+      y += (alvoY - y) * .08;
+      for (const { e, prof } of camadas) {
+        // na rolagem, quem está "mais longe" (prof negativa) desce mais devagar
+        const desce = rolagem * (prof < 0 ? .12 : .04) * Math.min(1, Math.abs(prof) / 10);
+        e.style.transform = `translate3d(${(x * prof).toFixed(2)}px, ${(y * prof * .6 + desce).toFixed(2)}px, 0)`;
+      }
+      if (Math.abs(alvoX - x) > .001 || Math.abs(alvoY - y) > .001) requestAnimationFrame(quadro);
+      else rodando = false;
+    }
+  })();
+
   // ---------- neve ----------
-  // Poucos flocos e parada com "reduzir movimento". O requestAnimationFrame já
-  // dorme sozinho com a aba em segundo plano.
+  // Poucos flocos, por cima das camadas, e parada com "reduzir movimento". O
+  // requestAnimationFrame já dorme sozinho com a aba em segundo plano.
   (function () {
     const tela = $('neve');
     const ctx = tela.getContext && tela.getContext('2d');
     if (!ctx) return;
-    const calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let w = 0, h = 0, flocos = [];
     const novo = () => ({
       x: Math.random() * w, y: Math.random() * h,
-      r: .6 + Math.random() * 2.1, v: .25 + Math.random() * .8,
+      r: .6 + Math.random() * 2.2, v: .3 + Math.random() * .9,
       d: Math.random() * Math.PI * 2, a: .25 + Math.random() * .55
     });
     function medir() {
@@ -848,7 +1053,7 @@
       tela.width = w * dpr; tela.height = h * dpr;
       tela.style.width = w + 'px'; tela.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const quantos = Math.round(Math.min(110, w * h / 15000));
+      const quantos = Math.round(Math.min(120, w * h / 14000));
       while (flocos.length < quantos) flocos.push(novo());
       flocos.length = quantos;
     }

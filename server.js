@@ -215,13 +215,15 @@ const PUBLICO = new Set([
   '/', '/mira.html', '/api/mira/ranking',
   '/login.html', '/api/login',
   // o logo aparece no ranking e no login, que o visitante abre sem conta
-  '/assets/mira-logo.png',
-  // a arte do topo da página pública (computador e celular)
-  '/assets/natal-hero.jpg', '/assets/natal-hero-celular.jpg'
+  '/assets/mira-logo.png'
 ]);
 
+// Os pedaços da arte da campanha (public/assets/natal-*.jpg) montam o topo da
+// página pública. Só esse formato de nome, só .jpg: nada fora de /assets passa.
+const ARTE_PUBLICA = /^\/assets\/natal-[a-z]+\.jpg$/;
+
 app.use((req, res, next) => {
-  if (PUBLICO.has(req.path)) return next();
+  if (PUBLICO.has(req.path) || ARTE_PUBLICA.test(req.path)) return next();
   requireAdmin(req, res, next);
 });
 
