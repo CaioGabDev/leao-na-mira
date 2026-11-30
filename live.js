@@ -546,9 +546,37 @@ function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = al
     emitir('powerup_estoque', db.getEstoqueCartas());
   }
 
-  function broadcastRanking() {
-    emitir('ranking', db.getRanking());
+  // ---------- NO MÁXIMO UM ENVIO A CADA 2s ----------
+  // Cada like/presente reenviava o ranking INTEIRO (todo mundo que já
+  // interagiu) pra todos os navegadores — numa live são vários por segundo.
+  // Era isso que puxava o egress e a CPU no Railway. Agora o primeiro evento
+  // sai na hora e os que chegam dentro da janela viram um envio só no fim
+  // dela, sempre com o dado mais novo. Nenhum like deixa de ser contado: só
+  // a TELA atualiza em lotes.
+  const JANELA_DE_ENVIO_MS = 2000;
+  const cancelarEnvios = [];   // parar() chama todos
+
+  function limitarEnvio(enviar) {
+    let ultimoEnvio = 0;
+    let timer = null;
+    cancelarEnvios.push(() => { clearTimeout(timer); timer = null; });
+    return function () {
+      if (timer) return;                       // já tem envio marcado
+      const espera = ultimoEnvio + JANELA_DE_ENVIO_MS - Date.now();
+      if (espera <= 0) {
+        ultimoEnvio = Date.now();
+        enviar();
+        return;
+      }
+      timer = setTimeout(() => {
+        timer = null;
+        ultimoEnvio = Date.now();
+        enviar();
+      }, espera);
+    };
   }
+
+  const broadcastRanking = limitarEnvio(() => emitir('ranking', db.getRanking()));
 
   let liveFeed = [];
   function pushFeed(event) {
@@ -558,9 +586,7 @@ function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = al
     emitir('live_feed_event', event);
   }
 
-  function broadcastGlobalStats() {
-    emitir('global_stats', db.getGlobalStats());
-  }
+  const broadcastGlobalStats = limitarEnvio(() => emitir('global_stats', db.getGlobalStats()));
 
   // ---------- BATALHAS (PK / link mic) ----------
   // Ações do evento linkMicBattle (enum LinkMicBattleBattleAction da lib)
@@ -2515,6 +2541,8 @@ function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = al
     // O timer de reconexão não é relógio: ficava de fora do clearInterval e
     // seguia ressuscitando a conexão de um cliente já fechado.
     cancelarReconexao();
+    // Envio de ranking/stats que estava marcado não pode disparar depois.
+    cancelarEnvios.forEach(cancelar => cancelar());
     conectando = false;
     activeConnectionId = -1;
     try { if (currentConnection) currentConnection.disconnect(); } catch (e) { /* já caiu */ }
