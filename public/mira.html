@@ -414,9 +414,10 @@
   .galho.esq img { transform: scaleX(-1); }
 
   /* ---------- a ambientação em volta: pinheiro, arbustos, neblina e luzes ---------- */
-  /* pinheiro nevado na borda direita; o "screen" some com o preto do fundo
-     dele e deixa só os galhos, a neve e as luzinhas */
-  .pinheiro { position: absolute; right: 0; top: 0; bottom: 0; z-index: 1; mix-blend-mode: screen; pointer-events: none; }
+  /* pinheiro nevado na borda direita. O fundo preto dele já vem transparente
+     no próprio webp: blend mode aqui fazia o Chrome (com GPU) clarear um
+     retângulo inteiro em volta do pódio */
+  .pinheiro { position: absolute; right: 0; top: 0; bottom: 0; z-index: 1; pointer-events: none; }
   .pinheiro img {
     height: 100%; width: auto;
     -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
@@ -424,9 +425,12 @@
   }
   /* arbustos com neve no chão, atrás do botão e do pódio */
   .arbusto { position: absolute; bottom: -2%; z-index: 2; pointer-events: none; width: clamp(260px, 22vw, 430px); }
+  /* some pelos lados, em cima E embaixo: nenhuma borda reta aparece */
   .arbusto img {
-    -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 55%, transparent 100%);
-    mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 55%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 60%, #000 55%, transparent 100%), linear-gradient(to bottom, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: radial-gradient(ellipse 50% 62% at 50% 60%, #000 55%, transparent 100%), linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-composite: intersect;
   }
   .arbusto.a1 { left: 30%; width: clamp(220px, 18vw, 360px); opacity: .8; }
   .arbusto.a2 { left: 50%; }
@@ -674,7 +678,7 @@
   <div class="palco-fundo camada" data-prof="-14"></div>
   <div class="galho esq camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
   <div class="galho camada" data-prof="10"><img src="/assets/natal-galho.jpg" alt="" width="150" height="142"></div>
-  <div class="pinheiro camada" data-prof="6"><img src="/assets/natal-pinheiro.jpg" alt="" width="200" height="860"></div>
+  <div class="pinheiro camada" data-prof="6"><img src="/assets/natal-pinheiro.webp" alt="" width="200" height="860"></div>
   <div class="luzes" aria-hidden="true">
     <i style="--x:27%;--y:14%;--t:18px;--d:8s"></i>
     <i class="ouro" style="--x:33%;--y:30%;--t:10px;--d:11s"></i>
