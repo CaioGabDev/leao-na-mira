@@ -241,6 +241,10 @@
   .ph { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 12px; padding: 0 6px; }
   .ph-lugar { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
   .ph-lugar.p1 { order: 2; } .ph-lugar.p2 { order: 1; } .ph-lugar.p3 { order: 3; }
+  /* a cor de cada lugar: o aro do cilindro, o retículo, a foto e o número usam ela */
+  .ph-lugar.p1 { --cor: var(--gold);   --aro1: #fff1c2; --aro2: #a8731a; --brilho: rgba(242,194,91,.5); }
+  .ph-lugar.p2 { --cor: var(--silver); --aro1: #ffffff; --aro2: #7f858d; --brilho: rgba(217,221,227,.35); }
+  .ph-lugar.p3 { --cor: var(--bronze); --aro1: #ffd9b5; --aro2: #84461d; --brilho: rgba(213,138,79,.4); }
   .ph-coroa { margin-bottom: -4px; animation: coroa 3s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(242,194,91,.7)); }
   @keyframes coroa { 50% { transform: translateY(-4px) rotate(-3deg); } }
   .ph-foto {
@@ -250,8 +254,7 @@
     font-family: var(--cond); font-weight: 800; font-size: 30px; color: var(--dim);
   }
   .p1 .ph-foto { width: 82px; height: 82px; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242,194,91,.15), 0 0 24px rgba(242,194,91,.45); }
-  .p2 .ph-foto { border-color: var(--silver); box-shadow: 0 0 16px rgba(217,221,227,.25); }
-  .p3 .ph-foto { border-color: var(--bronze); box-shadow: 0 0 16px rgba(213,138,79,.3); }
+  .p2 .ph-foto, .p3 .ph-foto { border-color: var(--cor); box-shadow: 0 0 16px var(--brilho); }
   .ph-nome {
     margin-top: 7px; max-width: 100%;
     font-family: var(--cond); font-weight: 700; font-size: 18px; line-height: 1.1;
@@ -260,7 +263,6 @@
   .ph-pts { font-family: var(--cond); font-weight: 800; font-size: 22px; line-height: 1.1; text-shadow: 0 1px 8px #000; }
   .p1 .ph-pts { color: var(--gold); font-size: 26px; }
   .ph-pts small { font-family: Inter, sans-serif; font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--dim); margin-left: 3px; }
-  .ph-lugar.vago .ph-nome, .ph-lugar.vago .ph-pts { color: var(--dim); }
   .ph .vivo { margin: 4px 0 0; }
   .linha .arroba .vivo { margin: 0 6px 0 0; padding: 1px 5px; font-size: 9px; }
 
@@ -282,16 +284,36 @@
     box-shadow: 0 0 14px var(--brilho);
   }
   .ph-lugar:hover .cil { transform: translateY(-4px); }
-  .p1 .cil { --h: 190px; --aro1: #fff1c2; --aro2: #a8731a; --brilho: rgba(242,194,91,.45); }
-  .p2 .cil { --h: 146px; --aro1: #f4f6f8; --aro2: #7f858d; --brilho: rgba(217,221,227,.3); }
-  .p3 .cil { --h: 124px; --aro1: #f3c49a; --aro2: #84461d; --brilho: rgba(213,138,79,.35); }
-  .lugar { position: relative; display: flex; align-items: center; justify-content: center; }
-  .lugar svg { position: absolute; width: 90px; height: 90px; }
-  .lugar b { position: relative; font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 54px; line-height: 1; }
-  .p1 .lugar { color: var(--gold); } .p1 .lugar b { font-size: 68px; text-shadow: 0 0 20px rgba(242,194,91,.55); }
-  .p1 .lugar svg { width: 112px; height: 112px; }
-  .p2 .lugar { color: var(--silver); }
-  .p3 .lugar { color: var(--bronze); }
+  .p1 .cil { --h: 190px; } .p2 .cil { --h: 146px; } .p3 .cil { --h: 124px; }
+  /* O retículo: a mira da MIRA em volta do número. O anel de fora gira devagar. */
+  .emblema {
+    position: relative; width: 92px; height: 92px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--cor); filter: drop-shadow(0 0 8px var(--brilho));
+  }
+  .emblema svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .gira { animation: gira 16s linear infinite; }
+  .emblema .gira { transform-origin: 60px 60px; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .emblema-num {
+    position: relative; font-family: var(--cond); font-weight: 800; font-size: 44px; line-height: 1;
+    letter-spacing: -.01em; padding-left: .08em;
+    background: linear-gradient(180deg, var(--aro1) 8%, var(--cor) 52%, var(--aro2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .emblema-num small { font-size: .42em; vertical-align: .95em; margin-left: 1px; }
+  .p1 .emblema { width: 112px; height: 112px; }
+  .p1 .emblema-num { font-size: 56px; }
+  /* lugar ainda sem ninguém: uma mira procurando alvo */
+  .ph-alvo { color: var(--cor); border-style: dashed !important; background: radial-gradient(circle, rgba(255,45,68,.1), rgba(10,6,8,.92) 70%) !important; }
+  .ph-alvo svg { width: 74%; height: 74%; overflow: visible; }
+  .ph-alvo .gira { transform-origin: 32px 32px; animation-duration: 9s; }
+  .ph-vaga {
+    margin-top: 9px; padding: 3px 9px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--cor); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+    background: rgba(10,6,8,.7);
+  }
   /* a base com o M, como na arte */
   .ph-base {
     position: relative; height: 56px; margin: -2px -16px 0;
@@ -453,7 +475,7 @@
   .rodape .aviso { color: var(--red-bright); }
 
   @media (prefers-reduced-motion: reduce) {
-    .caixa::before, .caixa .flutua, .ph-coroa, .premio-caixa img, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
+    .caixa::before, .caixa .flutua, .ph-coroa, .gira, .premio-caixa img, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
   }
 
   /* ---------- telas médias: o palco empilha ---------- */
@@ -498,8 +520,9 @@
     .ph-pts { font-size: 18px; } .p1 .ph-pts { font-size: 21px; }
     .ph-pts small { display: none; }
     .p1 .cil { --h: 140px; } .p2 .cil { --h: 106px; } .p3 .cil { --h: 90px; }
-    .lugar b { font-size: 38px; } .p1 .lugar b { font-size: 48px; }
-    .lugar svg { width: 64px; height: 64px; } .p1 .lugar svg { width: 80px; height: 80px; }
+    .emblema { width: 64px; height: 64px; } .p1 .emblema { width: 80px; height: 80px; }
+    .emblema-num { font-size: 30px; } .p1 .emblema-num { font-size: 40px; }
+    .ph-vaga { font-size: 8px; letter-spacing: .14em; padding: 3px 6px; }
     .ph-base { height: 44px; margin: -2px -8px 0; } .ph-base span { font-size: 30px; }
     .secao { margin-top: 48px; }
     .linha { grid-template-columns: 30px 38px minmax(0, 1fr) auto; gap: 10px; padding: 9px 12px; }
@@ -520,33 +543,9 @@
 <script>document.documentElement.classList.add('js');</script>
 <canvas id="neve" aria-hidden="true"></canvas>
 
-<!-- louros, coroa e degradês, desenhados uma vez e reaproveitados -->
+<!-- coroa e degradê, desenhados uma vez e reaproveitados -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="louro" viewBox="0 0 100 100">
-      <g fill="currentColor" opacity=".9">
-        <path d="M40 90 Q14 62 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="31" cy="80" rx="4" ry="9" transform="rotate(-48 31 80)"/>
-        <ellipse cx="23" cy="68" rx="4" ry="9" transform="rotate(-28 23 68)"/>
-        <ellipse cx="19" cy="55" rx="4" ry="9" transform="rotate(-10 19 55)"/>
-        <ellipse cx="19" cy="42" rx="4" ry="9" transform="rotate(8 19 42)"/>
-        <ellipse cx="22" cy="29" rx="4" ry="8.5" transform="rotate(24 22 29)"/>
-        <ellipse cx="37" cy="74" rx="3.4" ry="7.5" transform="rotate(-70 37 74)"/>
-        <ellipse cx="30" cy="60" rx="3.4" ry="7.5" transform="rotate(-55 30 60)"/>
-        <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
-      </g>
-      <g fill="currentColor" opacity=".9" transform="translate(100 0) scale(-1 1)">
-        <path d="M40 90 Q14 62 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="31" cy="80" rx="4" ry="9" transform="rotate(-48 31 80)"/>
-        <ellipse cx="23" cy="68" rx="4" ry="9" transform="rotate(-28 23 68)"/>
-        <ellipse cx="19" cy="55" rx="4" ry="9" transform="rotate(-10 19 55)"/>
-        <ellipse cx="19" cy="42" rx="4" ry="9" transform="rotate(8 19 42)"/>
-        <ellipse cx="22" cy="29" rx="4" ry="8.5" transform="rotate(24 22 29)"/>
-        <ellipse cx="37" cy="74" rx="3.4" ry="7.5" transform="rotate(-70 37 74)"/>
-        <ellipse cx="30" cy="60" rx="3.4" ry="7.5" transform="rotate(-55 30 60)"/>
-        <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
-      </g>
-    </symbol>
     <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c25b"/><stop offset="1" stop-color="#9a6514"/>
     </linearGradient>
@@ -742,7 +741,7 @@
   // ícone a partir do sprite lá de cima (só desenho fixo, nada de fora)
   function usar(id, largura, altura, classe) {
     const s = document.createElementNS(SVG, 'svg');
-    s.setAttribute('viewBox', id === 'coroa' ? '0 0 48 34' : '0 0 100 100');
+    s.setAttribute('viewBox', '0 0 48 34');
     s.setAttribute('width', largura);
     s.setAttribute('height', altura);
     s.setAttribute('aria-hidden', 'true');
@@ -775,8 +774,32 @@
     return p;
   }
 
+  // Desenhos fixos daqui (nada vindo de fora entra neles), por isso innerHTML.
+  const RETICULO = '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+    '<g class="gira"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 9"/>' +
+    '<path d="M60 4a56 56 0 0 1 30 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M60 116a56 56 0 0 1-30-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>' +
+    '<circle cx="60" cy="60" r="43" fill="rgba(6,4,5,.72)" stroke="currentColor" stroke-width="2.5"/>' +
+    '<circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-opacity=".28"/>' +
+    '<path d="M60 9v15M60 96v15M9 60h15M96 60h15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="60" cy="17" r="2" fill="#ff2d44"/></svg>';
+  const ALVO = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<g class="gira"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 6"/></g>' +
+    '<circle cx="32" cy="32" r="14" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>' +
+    '<path d="M32 4v12M32 48v12M4 32h12M48 32h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<circle cx="32" cy="32" r="3" fill="#ff2d44"/></svg>';
+
+  function emblema(n) {
+    const e = el('div', 'emblema');
+    e.innerHTML = RETICULO;
+    const num = el('b', 'emblema-num', String(n));
+    num.append(el('small', '', 'º'));
+    e.append(num);
+    return e;
+  }
+
   // O pódio do palco: sempre três lugares, como na arte. Lugar sem ninguém
-  // ainda mostra "?" — antes da campanha começar é assim que ele fica.
+  // ainda mostra uma mira procurando alvo — antes da campanha começar é assim.
   function desenharPodio(top) {
     const podio = $('podio');
     podio.replaceChildren();
@@ -789,13 +812,13 @@
         if (s.aoVivo) lugar.append(vivo());
         lugar.append(pontos(s.total, 'ph-pts'));
       } else {
-        lugar.append(el('div', 'ph-foto', '?'), el('div', 'ph-nome', 'Aguardando'), el('div', 'ph-pts', '—'));
+        const alvo = el('div', 'ph-foto ph-alvo');
+        alvo.innerHTML = ALVO;
+        lugar.append(alvo, el('div', 'ph-vaga', 'Em disputa'));
       }
       const cil = el('div', 'cil');
-      const num = el('div', 'lugar');
-      num.append(usar('louro', 90, 90), el('b', '', String(i + 1)));
-      cil.append(num);
-      cil.setAttribute('aria-label', (i + 1) + 'º lugar');
+      cil.append(emblema(i + 1));
+      cil.setAttribute('aria-label', (i + 1) + 'º lugar' + (s ? '' : ', em disputa'));
       lugar.append(cil);
       podio.append(lugar);
     }
