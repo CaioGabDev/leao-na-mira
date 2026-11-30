@@ -1,4 +1,8 @@
-# TEM LEÃO NA MIRA! 🎯
+# Campanha de Natal MIRA 🎁 — Caixa Surpresa
+
+De 01 a 21 de dezembro, valendo um presente surpresa. Pontuação: **700** por
+indicação, **500** por hora válida (1h completa de live) e **300** a cada 500
+diamantes. Os valores e o período padrão moram no `campanha.config.js`.
 
 Ranking público da campanha dos snipers. O servidor fica conectado na live de
 cada sniper no TikTok, guarda as horas de live e os diamantes de cada uma e
@@ -272,7 +276,7 @@ Pra ligar:
 | `SESSION_SECRET` | Segredo do cookie de sessão. **Obrigatória**: sem ela o servidor não sobe (só sobe com `DEV_LOCAL=1`, e aí com um segredo público). |
 | `ADMIN_USER` / `ADMIN_PASSWORD` | Cria o primeiro administrador na subida, se ele ainda não existir. |
 | `MIRA_SNIPERS` | Lista **inicial** de snipers, `@` separados por vírgula. Opcional: só vale até o admin mexer na lista pela tela. |
-| `MIRA_INICIO` / `MIRA_FIM` | Período **padrão**, em ISO com fuso (`2026-11-01T00:00:00-03:00`). Sem elas, vale o `campanha.config.js`. O período salvo pelo admin na tela vence as duas. |
+| `MIRA_INICIO` / `MIRA_FIM` | Período **padrão**, em ISO com fuso (`2026-12-01T00:00:00-03:00`). Sem elas, vale o `campanha.config.js`. O período salvo pelo admin na tela vence as duas. |
 | `MIRA_CACHE_MS` | De quanto em quanto tempo o ranking é recalculado. Padrão: `60000`. |
 | `EULERSTREAM_API_KEY` / `SIGN_API_KEY` | Chave do assinador. Necessária na prática pra mais de uma live. |
 | `SIGN_API_URL` | Aponta o assinador pra outro servidor. Serve pra investigação. |
