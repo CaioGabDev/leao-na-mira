@@ -7,7 +7,7 @@
 <meta name="description" content="Ranking oficial da Campanha de Natal MIRA — Caixa Surpresa, de 01 a 21 de dezembro.">
 <meta name="theme-color" content="#070608">
 <link rel="icon" href="/assets/mira-logo.png">
-<link rel="preload" as="image" href="/assets/natal-caixa.jpg">
+<link rel="preload" as="image" href="/assets/natal-caixa.webp">
 <link rel="preload" as="image" href="/assets/natal-titulo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,18 +167,17 @@
     mask-image: linear-gradient(to right, transparent 0, #000 11%, #000 89%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%);
     mask-composite: intersect;
   }
-  .caixa { position: relative; width: 100%; margin-top: -7%; }
+  /* a caixa é recortada (fundo transparente): a arma do Noel passa por trás
+     dela e termina numa ponta só */
+  .caixa { position: relative; width: 90%; margin: -4% 0 2%; }
   .caixa::before {
     /* a luz que pulsa atrás da caixa */
-    content: ""; position: absolute; left: 12%; right: 12%; top: 18%; bottom: 10%; z-index: -1;
-    background: radial-gradient(closest-side, rgba(255,45,68,.55), transparent);
-    filter: blur(20px); animation: pulsa 3.2s ease-in-out infinite;
+    content: ""; position: absolute; left: 8%; right: 8%; top: 14%; bottom: 6%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(255,45,68,.5), transparent);
+    filter: blur(24px); animation: pulsa 3.2s ease-in-out infinite;
   }
   .caixa .flutua { animation: flutua 6s ease-in-out infinite; }
-  .caixa img {
-    -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 68%, transparent 100%);
-    mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 68%, transparent 100%);
-  }
+  .caixa img { filter: drop-shadow(0 26px 30px rgba(0,0,0,.65)); }
   @keyframes flutua { 50% { transform: translateY(-12px); } }
   @keyframes pulsa { 50% { opacity: .45; transform: scale(.92); } }
 
@@ -222,52 +221,134 @@
   .cta svg { color: var(--red-bright); transition: transform .2s; }
   .cta:hover svg { transform: translateX(4px); }
 
-  /* ---------- o pódio: o da própria arte, com os snipers de verdade em cima ----------
-     A imagem é o pódio da arte (cilindros, louros, coroa e a base com o M). Cada
-     sniper fica em pé no topo do cilindro dele; as posições são em % da imagem
-     (560x450), então acompanham qualquer tamanho:
-       2º  centro x 18%, topo y 28%    1º  x 46.5%, topo da coroa y 3.5%    3º  x 77%, y 32% */
+  /* ---------- o pódio: desenhado aqui, no estilo da arte ----------
+     Cilindros de metal escuro com aro de ouro/prata/bronze e neve em cima,
+     louro e número no meio, e a base com o neon vermelho e o M. Cada sniper fica
+     em cima do cilindro dele pelo próprio fluxo da coluna (nada de posição
+     chutada em %), então nunca sai torto, em tamanho nenhum. */
   .podio-palco {
-    position: absolute; z-index: 2; right: 2.5%; top: 9%;
-    width: clamp(380px, 28vw, 520px);
+    position: absolute; z-index: 2; right: 2.5%; top: 6%;
+    width: clamp(380px, 27vw, 500px);
   }
-  .rotulo-arte {
-    position: relative; left: -3.5%; display: flex; align-items: center; justify-content: center; gap: 12px;
-    margin: 0 auto; width: fit-content; padding: 12px 30px; border-radius: 16px; text-decoration: none;
-    font-family: var(--cond); font-weight: 700; font-size: clamp(22px, 1.8vw, 30px); letter-spacing: .03em; text-transform: uppercase;
-    background: linear-gradient(180deg, #1d0b0f, #0b0608);
+  .rank-cab { display: block; text-align: center; text-decoration: none; }
+  /* chamadinho dourado entre dois fios vermelhos */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; font-weight: 700; letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: var(--gold);
+  }
+  .kicker::before, .kicker::after { content: ""; width: 42px; height: 1px; background: linear-gradient(90deg, transparent, var(--red-bright)); }
+  .kicker::after { transform: scaleX(-1); }
+  /* o mesmo cromado vermelho do "NATAL" da arte (no topo e nas seções) */
+  .cromado {
+    font-family: var(--cond); font-style: italic; font-weight: 900; text-transform: uppercase;
+    line-height: .92; letter-spacing: .01em; padding: 0 .08em;
+    background: linear-gradient(180deg, #ffffff 0%, #ffe3e6 40%, #ff4155 47%, #c8132a 70%, #6e0614 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #2a0408) drop-shadow(0 0 16px rgba(255,45,68,.5));
+  }
+  .rank-cab b { display: block; margin-top: 2px; font-size: clamp(46px, 3.7vw, 66px); }
+  .rank-cab:hover b { filter: drop-shadow(0 2px 0 #2a0408) drop-shadow(0 0 24px rgba(255,45,68,.8)); }
+
+  .podio3d {
+    --alto: clamp(150px, 11.5vw, 205px);   /* altura do cilindro do 1º */
+    --e: clamp(11px, .8vw, 15px);           /* meia altura da elipse do topo */
+    position: relative; margin-top: 8px;
+  }
+  /* o holofote vermelho atrás do pódio */
+  .podio3d::before {
+    content: ""; position: absolute; left: -10%; right: -10%; top: 18%; bottom: -6%; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 62%, rgba(255,45,68,.28), transparent 70%);
+  }
+  .colunas {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr 1.16fr 1fr; align-items: end; gap: 0 3%;
+    padding: 0 5%;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .col.p2 { order: 1; } .col.p1 { order: 2; } .col.p3 { order: 3; }
+  /* a cor de cada lugar */
+  .p1 { --cor: var(--gold);   --brilho: rgba(242,194,91,.55); --aro: #8a5a14; --aro2: #f2c25b;
+        --metal: linear-gradient(180deg, #fff6d1 0%, #f7cd6b 42%, #b07a22 58%, #ffe08f 100%); }
+  .p2 { --cor: var(--silver); --brilho: rgba(217,221,227,.42); --aro: #5d636c; --aro2: #e4e8ee;
+        --metal: linear-gradient(180deg, #ffffff 0%, #e2e6ec 42%, #7f8792 58%, #f1f3f6 100%); }
+  .p3 { --cor: var(--bronze); --brilho: rgba(213,138,79,.45); --aro: #6d3714; --aro2: #e29a5e;
+        --metal: linear-gradient(180deg, #ffe0c4 0%, #e0985c 42%, #84461c 58%, #f3b47f 100%); }
+
+  .cil {
+    position: relative; width: 100%; height: calc(var(--alto) * var(--f, 1)); margin-top: var(--e);
+    background: linear-gradient(90deg, #060405 0%, #1c1518 12%, #3a3135 27%, #272023 42%, #120d0f 62%, #1c1417 84%, #060405 100%);
+    border-radius: 0 0 50% 50% / 0 0 var(--e) var(--e);
+    box-shadow: inset 0 -14px 20px -8px rgba(255,45,68,.45), 0 20px 30px rgba(0,0,0,.55);
+  }
+  .p1 .cil { --f: 1; } .p2 .cil { --f: .74; } .p3 .cil { --f: .62; }
+  /* o aro de metal em cima, com a neve na borda de trás */
+  .cil::before {
+    content: ""; position: absolute; left: 0; right: 0; top: calc(var(--e) * -1); height: calc(var(--e) * 2);
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--aro) 0%, var(--aro2) 30%, #fffdf6 50%, var(--aro2) 70%, var(--aro) 100%);
+    box-shadow: 0 -3px 0 -.5px rgba(255,255,255,.92), 0 -5px 8px rgba(255,255,255,.25), 0 0 22px var(--brilho);
+  }
+  /* o tampo, escuro, dentro do aro */
+  .cil::after {
+    content: ""; position: absolute; left: 4.5%; right: 4.5%; top: calc(var(--e) * -1 + 4px); height: calc(var(--e) * 2 - 8px);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #3a3035, #0c0809 78%);
+  }
+  .cil .louro {
+    position: absolute; left: 50%; top: calc(var(--e) + 6%); width: 72%; transform: translateX(-50%);
+    fill: var(--cor); opacity: .92; filter: drop-shadow(0 0 6px var(--brilho));
+  }
+  .cil .n {
+    position: absolute; left: 0; right: 0; top: calc(var(--e) + 6%); text-align: center;
+    font-family: var(--cond); font-weight: 900; line-height: 1; font-size: clamp(44px, 3.4vw, 62px);
+    background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.9)) drop-shadow(0 0 10px var(--brilho));
+  }
+  .p1 .cil .n { font-size: clamp(56px, 4.3vw, 80px); }
+  /* o reflexo que passa devagar pelo metal */
+  .cil .reflexo {
+    position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
+  }
+  .cil .reflexo::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 30%; left: -40%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+    animation: reflexo 7s ease-in-out infinite;
+  }
+  .p2 .cil .reflexo::before { animation-delay: 1.2s; } .p3 .cil .reflexo::before { animation-delay: 2.4s; }
+  @keyframes reflexo { 0%, 55% { left: -40%; } 100% { left: 110%; } }
+  .coroa { width: 30%; margin: 4px 0 calc(var(--e) * -1 - 6px); position: relative; z-index: 1; filter: drop-shadow(0 0 10px rgba(242,194,91,.6)); }
+
+  /* a base: tampo com neon vermelho e a frente com o M */
+  .base { position: relative; z-index: 1; margin: calc(var(--e) * -2.2) 0 0; height: clamp(70px, 5.4vw, 96px); }
+  .base::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%; z-index: 1; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 35%, #2b2125, #0b0708 72%);
     border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.45);
+    box-shadow: 0 0 18px rgba(255,45,68,.6), inset 0 0 16px rgba(255,45,68,.35);
   }
-  /* o biquinho embaixo do rótulo, como na arte */
-  .rotulo-arte::after {
-    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
-    background: #0b0608; border-right: 2px solid var(--red-bright); border-bottom: 2px solid var(--red-bright);
-    transform: translateX(-50%) rotate(45deg);
+  .base::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 23%; bottom: 0; z-index: 0;
+    border-radius: 0 0 50% 50% / 0 0 34% 34%;
+    background: linear-gradient(90deg, #060405, #1f171a 30%, #2a2124 50%, #1f171a 70%, #060405);
+    box-shadow: inset 0 -3px 0 rgba(255,45,68,.75), 0 0 30px rgba(255,45,68,.25), 0 30px 40px rgba(0,0,0,.6);
   }
-  .rotulo-arte svg { color: var(--gold); flex: none; }
-  .podio-arte { position: relative; margin-top: 168px; }
-  .podio-arte > img {
-    display: block; width: 100%; height: auto;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 15%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 16%, #000 72%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent 0, #000 15%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 16%, #000 72%, transparent 100%);
-    mask-composite: intersect;
+  .base img {
+    position: absolute; z-index: 2; left: 50%; bottom: 14%; transform: translateX(-50%);
+    height: 34%; width: auto; filter: drop-shadow(0 0 8px rgba(255,45,68,.8));
   }
-  /* cada sniper: o pé (base do bloco) encosta no topo do cilindro dele */
+  .ver-tudo {
+    display: flex; width: fit-content; align-items: center; gap: 6px; margin: 14px auto 0;
+    font-size: 13px; font-weight: 600; color: var(--gray); text-decoration: none; text-shadow: 0 1px 6px #000;
+  }
+  .ver-tudo:hover { color: var(--white); }
+  .ver-tudo svg { color: var(--red-bright); }
+
+  /* cada sniper em pé no topo do seu cilindro */
   .jog {
-    position: absolute; transform: translate(-50%, -100%); padding-bottom: 6px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
-    width: 30%; transition: transform .25s;
+    width: 100%; padding-bottom: 8px; transition: transform .25s;
   }
-  .jog:hover { transform: translate(-50%, calc(-100% - 4px)); }
-  .jog.p1 { left: 46.5%; top: 3.5%; width: 36%; }
-  .jog.p2 { left: 18%;   top: 28%; }
-  .jog.p3 { left: 77%;   top: 32%; }
-  /* a cor de cada lugar, igual aos aros dos cilindros da arte */
-  .jog.p1 { --cor: var(--gold);   --brilho: rgba(242,194,91,.55); }
-  .jog.p2 { --cor: var(--silver); --brilho: rgba(217,221,227,.4); }
-  .jog.p3 { --cor: var(--bronze); --brilho: rgba(213,138,79,.45); }
+  .jog:hover { transform: translateY(-4px); }
   .ph-foto {
     display: flex; align-items: center; justify-content: center; flex: none;
     width: 62px; height: 62px; border-radius: 50%; object-fit: cover;
@@ -329,22 +410,11 @@
   main { position: relative; max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
   section[id] { scroll-margin-top: 90px; }
   .secao { margin-top: 64px; }
-  .faixa { display: flex; justify-content: center; margin-bottom: 30px; }
-  .faixa h2 {
-    position: relative; display: inline-flex; align-items: center; gap: 12px;
-    padding: 12px 30px; border-radius: 16px;
-    font-family: var(--cond); font-weight: 700; font-size: clamp(24px, 4vw, 32px); letter-spacing: .04em; text-transform: uppercase;
-    background: linear-gradient(180deg, #1d0b0f, #0b0608);
-    border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.4);
-  }
-  .faixa h2::after {
-    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
-    background: #0b0608; border-right: 2px solid var(--red-bright); border-bottom: 2px solid var(--red-bright);
-    transform: translateX(-50%) rotate(45deg);
-  }
-  .faixa h2 svg { color: var(--gold); flex: none; }
-  .faixa-sub { margin: -14px 0 24px; text-align: center; color: var(--gray); font-size: 13px; }
+  /* o título de cada seção é o mesmo do "Ranking" do topo: o chamadinho
+     dourado e o nome no cromado vermelho da arte */
+  .faixa { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
+  .faixa h2 { margin-top: 2px; font-size: clamp(38px, 5vw, 56px); }
+  .faixa-sub { margin: -10px 0 24px; text-align: center; color: var(--gray); font-size: 13px; }
 
   /* aparece subindo quando entra na tela (só com JS; sem JS fica tudo visível) */
   .js .revela { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
@@ -428,8 +498,7 @@
   }
   .premio-caixa img {
     display: block; width: 100%; height: auto;
-    -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%);
-    mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%);
+    filter: drop-shadow(0 18px 22px rgba(0,0,0,.6));
     animation: flutua 6s ease-in-out infinite;
   }
   .premio .etiqueta { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
@@ -449,7 +518,7 @@
   .rodape .aviso { color: var(--red-bright); }
 
   @media (prefers-reduced-motion: reduce) {
-    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
+    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .cil .reflexo::before, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
   }
 
   /* ---------- telas médias: o palco empilha ---------- */
@@ -485,8 +554,8 @@
     .cc { min-width: 0; flex: 1; padding: 8px 4px 7px; }
     .cc b { font-size: 30px; }
     .cta { width: 100%; max-width: 360px; font-size: 20px; padding: 14px 18px; }
-    .rotulo-arte { font-size: 20px; padding: 10px 20px; }
-    .podio-arte { margin-top: 140px; }
+    .podio3d { --alto: 128px; --e: 10px; }
+    .colunas { padding: 0 2%; }
     .ph-foto { width: 46px; height: 46px; }
     .p1 .ph-foto { width: 58px; height: 58px; }
     .placa { padding: 7px 6px 4px; min-width: 0; }
@@ -558,7 +627,7 @@
       <h1 class="sr-only" id="tituloCampanha">Campanha de Natal MIRA — Caixa Surpresa</h1>
       <div class="titulo camada" data-prof="8"><img src="/assets/natal-titulo.jpg" alt="" width="650" height="256" fetchpriority="high"></div>
       <div class="caixa camada" data-prof="16">
-        <div class="flutua"><img src="/assets/natal-caixa.jpg" alt="A caixa surpresa da MIRA" width="600" height="460"></div>
+        <div class="flutua"><img src="/assets/natal-caixa.webp" alt="A caixa surpresa da MIRA" width="1000" height="682"></div>
       </div>
 
       <div class="status" id="status" aria-live="polite"><span class="marca"></span><span id="statusTexto">Carregando…</span></div>
@@ -578,15 +647,47 @@
     </div>
 
     <div class="podio-palco camada" data-prof="-8" aria-label="Top 3 da campanha">
-      <a class="rotulo-arte" href="#ranking">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>
-        <span id="tituloRankingTexto">Ranking da campanha</span>
+      <a class="rank-cab" href="#ranking">
+        <span class="kicker">Top 3 da campanha</span>
+        <b class="cromado" id="tituloRankingTexto">Ranking</b>
       </a>
-      <div class="podio-arte">
-        <img src="/assets/natal-podio.jpg" alt="" width="560" height="450">
-        <div id="podio"></div>
+
+      <!-- o louro dos cilindros: um ramo e o espelho dele -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="ramo" viewBox="0 0 120 96">
+          <path d="M58 86Q10 80 16 18" fill="none" stroke="currentColor" stroke-width="2"/>
+          <ellipse cx="45.8" cy="88.6" rx="8.2" ry="3.2" transform="rotate(-191 45.8 88.6)"/><ellipse cx="48.5" cy="79.9" rx="8.2" ry="3.2" transform="rotate(-135 48.5 79.9)"/><ellipse cx="34.2" cy="83.3" rx="7.9" ry="3.1" transform="rotate(-177 34.2 83.3)"/><ellipse cx="38.7" cy="75.7" rx="7.9" ry="3.1" transform="rotate(-121 38.7 75.7)"/><ellipse cx="24.8" cy="75.4" rx="7.7" ry="3.0" transform="rotate(-161 24.8 75.4)"/><ellipse cx="31.0" cy="69.7" rx="7.7" ry="3.0" transform="rotate(-105 31.0 69.7)"/><ellipse cx="17.9" cy="65.3" rx="7.4" ry="2.9" transform="rotate(-145 17.9 65.3)"/><ellipse cx="25.1" cy="61.5" rx="7.4" ry="2.9" transform="rotate(-89 25.1 61.5)"/><ellipse cx="13.5" cy="53.0" rx="7.1" ry="2.7" transform="rotate(-132 13.5 53.0)"/><ellipse cx="21.1" cy="51.1" rx="7.1" ry="2.7" transform="rotate(-76 21.1 51.1)"/><ellipse cx="11.5" cy="38.8" rx="6.8" ry="2.6" transform="rotate(-122 11.5 38.8)"/><ellipse cx="18.9" cy="38.3" rx="6.8" ry="2.6" transform="rotate(-66 18.9 38.3)"/><ellipse cx="11.7" cy="22.6" rx="6.5" ry="2.5" transform="rotate(-114 11.7 22.6)"/><ellipse cx="18.8" cy="23.1" rx="6.5" ry="2.5" transform="rotate(-58 18.8 23.1)"/><ellipse cx="16.0" cy="14.0" rx="3" ry="6"/>
+        </symbol>
+        <symbol id="louro" viewBox="0 0 120 96"><use href="#ramo"/><use href="#ramo" transform="translate(120 0) scale(-1 1)"/></symbol>
+      </svg>
+
+      <div class="podio3d">
+        <div class="colunas">
+          <div class="col p1">
+            <div class="jog" id="jog1"></div>
+            <svg class="coroa" viewBox="0 0 64 40" aria-hidden="true">
+              <defs><linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f2c25b"/><stop offset=".6" stop-color="#a8701e"/><stop offset="1" stop-color="#ffd98a"/></linearGradient></defs>
+              <path d="M4 14l14 10L32 4l14 20 14-10-6 22H10z" fill="url(#ouro)" stroke="#5c3a0c" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="4" cy="13" r="3.2" fill="url(#ouro)"/><circle cx="32" cy="4" r="3.6" fill="url(#ouro)"/><circle cx="60" cy="13" r="3.2" fill="url(#ouro)"/>
+              <circle cx="32" cy="27" r="3" fill="#ff2d44"/>
+            </svg>
+            <div class="cil"><svg class="louro" viewBox="0 0 120 96" aria-hidden="true"><use href="#louro"/></svg><b class="n">1</b><span class="reflexo"></span></div>
+          </div>
+          <div class="col p2">
+            <div class="jog" id="jog2"></div>
+            <div class="cil"><svg class="louro" viewBox="0 0 120 96" aria-hidden="true"><use href="#louro"/></svg><b class="n">2</b><span class="reflexo"></span></div>
+          </div>
+          <div class="col p3">
+            <div class="jog" id="jog3"></div>
+            <div class="cil"><svg class="louro" viewBox="0 0 120 96" aria-hidden="true"><use href="#louro"/></svg><b class="n">3</b><span class="reflexo"></span></div>
+          </div>
+        </div>
+        <div class="base"><img src="/assets/mira-logo.png" alt="" width="124" height="50"></div>
       </div>
       <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
+      <a class="ver-tudo" href="#ranking">Ver classificação completa
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
     </div>
   </div>
 
@@ -597,10 +698,8 @@
 <main>
   <section class="secao revela" id="ranking" aria-labelledby="tituloLista">
     <div class="faixa">
-      <h2 id="tituloLista">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        Classificação geral
-      </h2>
+      <span class="kicker">Todos os snipers</span>
+      <h2 class="cromado" id="tituloLista">Classificação geral</h2>
     </div>
     <p class="faixa-sub" id="atualizadoTopo"></p>
     <ol class="lista" id="lista"></ol>
@@ -613,10 +712,8 @@
 
   <section class="secao revela" id="como-funciona" aria-labelledby="tituloComo">
     <div class="faixa">
-      <h2 id="tituloComo">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
-        Como funciona
-      </h2>
+      <span class="kicker">Pontuação</span>
+      <h2 class="cromado" id="tituloComo">Como funciona</h2>
     </div>
     <div class="regras" id="regras" aria-label="Como pontuar"></div>
     <ul class="detalhes" id="detalhes"></ul>
@@ -624,13 +721,11 @@
 
   <section class="secao revela" id="premio" aria-labelledby="tituloPremio">
     <div class="faixa">
-      <h2 id="tituloPremio">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
-        Prêmios
-      </h2>
+      <span class="kicker">Natal MIRA</span>
+      <h2 class="cromado" id="tituloPremio">Prêmios</h2>
     </div>
     <div class="premio">
-      <div class="premio-caixa"><img src="/assets/natal-caixa.jpg" alt="" width="600" height="460" loading="lazy"></div>
+      <div class="premio-caixa"><img src="/assets/natal-caixa.webp" alt="" width="1000" height="682" loading="lazy"></div>
       <div>
         <div class="etiqueta">Caixa surpresa</div>
         <h3>Valendo um <span>presente surpresa</span></h3>
@@ -705,14 +800,13 @@
     '<path d="M32 4v12M32 48v12M4 32h12M48 32h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
     '<circle cx="32" cy="32" r="3" fill="#ff2d44"/></svg>';
 
-  // O pódio é o da arte; aqui só entram os três primeiros, cada um em pé no
-  // cilindro dele. Lugar sem ninguém mostra uma mira procurando alvo.
+  // O pódio já está no HTML; aqui só entram os três primeiros, cada um em pé
+  // no cilindro dele. Lugar sem ninguém mostra uma mira procurando alvo.
   function desenharPodio(top) {
-    const podio = $('podio');
-    podio.replaceChildren();
     for (let i = 0; i < 3; i++) {
       const s = top[i];
-      const jog = el('div', 'jog p' + (i + 1));
+      const jog = $('jog' + (i + 1));
+      jog.replaceChildren();
       jog.setAttribute('aria-label', (i + 1) + 'º lugar' + (s ? ': ' + s.nome : ', em disputa'));
       if (s) {
         if (s.aoVivo) jog.append(vivo());
@@ -724,7 +818,6 @@
         alvo.innerHTML = ALVO;
         jog.append(alvo, el('div', 'ph-vaga', 'Em disputa'));
       }
-      podio.append(jog);
     }
   }
 
@@ -824,7 +917,7 @@
     $('statusTexto').textContent = t.status;
     $('contagemRotulo').textContent = t.rotulo;
     $('contagem').hidden = fase === 'depois';
-    $('tituloRankingTexto').textContent = fase === 'depois' ? 'Ranking final' : 'Ranking da campanha';
+    $('tituloRankingTexto').textContent = fase === 'depois' ? 'Ranking final' : 'Ranking';
     $('vazioTitulo').textContent = t.vazio[0];
     $('vazioTexto').textContent = t.vazio[1];
     const dia = fmtDia.format(campanha.fim);

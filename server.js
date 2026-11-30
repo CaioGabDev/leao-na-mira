@@ -218,9 +218,10 @@ const PUBLICO = new Set([
   '/assets/mira-logo.png'
 ]);
 
-// Os pedaços da arte da campanha (public/assets/natal-*.jpg) montam o topo da
-// página pública. Só esse formato de nome, só .jpg: nada fora de /assets passa.
-const ARTE_PUBLICA = /^\/assets\/natal-[a-z]+\.jpg$/;
+// Os pedaços da arte da campanha (public/assets/natal-*.jpg/.webp) montam o
+// topo da página pública. Só esse formato de nome e essas duas extensões: nada
+// fora de /assets passa.
+const ARTE_PUBLICA = /^\/assets\/natal-[a-z]+\.(?:jpg|webp)$/;
 
 app.use((req, res, next) => {
   if (PUBLICO.has(req.path) || ARTE_PUBLICA.test(req.path)) return next();
