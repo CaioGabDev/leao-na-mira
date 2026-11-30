@@ -3,39 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEM LEÃO NA MIRA! 🎯</title>
-<meta name="description" content="Ranking oficial da campanha TEM LEÃO NA MIRA! da MIRA Agency.">
-<meta name="theme-color" content="#08080b">
+<title>Campanha de Natal MIRA 🎁</title>
+<meta name="description" content="Ranking oficial da Campanha de Natal MIRA — Caixa Surpresa, de 01 a 21 de dezembro.">
+<meta name="theme-color" content="#070608">
 <link rel="icon" href="/assets/mira-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ===========================================================================
+     CAMPANHA DE NATAL MIRA — CAIXA SURPRESA
      Página pública: não usa /assets/theme.css porque o gate de login só libera
-     esta página, a API do ranking e o logo. O visual segue o site da MIRA
-     (teammira.com.br): preto, vermelho, Space Grotesk nos títulos e os
-     rótulos "técnicos" em monoespaçada.
-     Nada aqui escreve: é só leitura do /api/mira/ranking.
+     esta página, a API do ranking e o logo. Por isso tudo aqui é embutido: a
+     caixa, o pódio e os ícones são SVG/CSS, e a neve é um <canvas>.
+     Nada aqui escreve: é só leitura do /api/mira/ranking. Números da regra,
+     período e contagem regressiva vêm da API — não há valor de cabeça na tela.
      =========================================================================== */
   :root {
-    --ink: #08080b;
-    --surface: #111116;
-    --card: #0d0d12;
-    --borda: #323037;
-    --line: #25252d;
+    --ink: #070608;
+    --card: rgba(16, 10, 12, .86);
+    --card-solida: #120b0d;
+    --borda: rgba(255, 45, 68, .28);
+    --line: #2a1a1e;
     --red: #e32636;
-    --red-bright: #ff3347;
-    --white: #f5f5f7;
-    --gray: #a1a1aa;
-    --dim: #777782;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --titulo: "Space Grotesk", Inter, system-ui, sans-serif;
+    --red-bright: #ff2d44;
+    --red-deep: #8f0d1c;
+    --gold: #f2c25b;
+    --gold-deep: #b07a1c;
+    --silver: #d9dde3;
+    --bronze: #d58a4f;
+    --white: #f7f4f5;
+    --gray: #b4aaae;
+    --dim: #82767a;
+    --cond: "Barlow Condensed", "Arial Narrow", Inter, sans-serif;
   }
   * { box-sizing: border-box; }
+  /* vários blocos têm display próprio; sem isto o `hidden` não esconderia */
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
+  html { scroll-behavior: smooth; background: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
-    background: var(--ink);
+    position: relative;
+    background:
+      radial-gradient(900px 520px at 50% 18%, rgba(170, 14, 32, .32), transparent 65%),
+      radial-gradient(700px 500px at 100% 60%, rgba(120, 8, 22, .22), transparent 60%),
+      radial-gradient(700px 500px at 0% 90%, rgba(120, 8, 22, .18), transparent 60%),
+      var(--ink);
     color: var(--white);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     min-height: 100vh;
@@ -43,284 +57,659 @@
     overflow-x: clip;
   }
   ::selection { background: var(--red); color: var(--white); }
-  h1, h2 { font-family: var(--titulo); font-weight: 700; margin: 0; }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; }
+  :where(a, button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
 
-  .technical {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--dim);
-  }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-    color: #c2c2cb;
-  }
-  .eyebrow svg { color: var(--red-bright); flex: none; }
-  .live-dot {
-    display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--red-bright); box-shadow: 0 0 8px rgba(255,51,71,.6);
-  }
-  .tag {
-    font-family: var(--mono); font-size: 9px; letter-spacing: .1em;
-    color: #cf626e; border: 1px solid rgba(227,38,54,.35); border-radius: 2px; padding: 3px 7px;
-  }
+  /* a neve fica atrás de tudo e não pega clique */
+  #neve { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .tudo { position: relative; z-index: 1; }
 
   /* ---------- topo ---------- */
   .topo {
-    display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding: 14px 6%; border-bottom: 1px solid rgba(255,255,255,.04);
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px max(16px, 5%);
+    background: linear-gradient(180deg, rgba(7,6,8,.94), rgba(7,6,8,.78));
+    border-bottom: 1px solid rgba(255,45,68,.22);
+    backdrop-filter: blur(8px);
   }
-  .brand { display: flex; flex-direction: column; align-items: center; width: 96px; text-decoration: none; color: var(--white); }
-  .brand img { width: 100%; height: 46px; object-fit: contain; }
-  .brand span { font-size: 7px; letter-spacing: .65em; padding-left: .65em; margin-top: -2px; }
-  .topo .technical { border-left: 1px solid rgba(227,38,54,.35); padding-left: 12px; }
+  .brand { display: flex; flex-direction: column; align-items: center; width: 92px; text-decoration: none; flex: none; }
+  .brand img { width: 100%; height: 42px; object-fit: contain; }
+  .brand span { font-size: 7px; letter-spacing: .65em; padding-left: .65em; margin-top: -2px; color: var(--gray); }
+  .menu { display: flex; align-items: center; gap: 4px; }
+  .menu a {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-radius: 999px; text-decoration: none;
+    font-size: 14px; font-weight: 500; color: #d7cfd2;
+    border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s;
+  }
+  .menu a:hover { color: var(--white); border-color: rgba(255,45,68,.35); }
+  .menu a.ativo {
+    color: var(--white);
+    background: linear-gradient(180deg, rgba(227,38,54,.35), rgba(143,13,28,.35));
+    border-color: rgba(255,45,68,.7);
+    box-shadow: 0 0 18px rgba(255,45,68,.25);
+  }
+  .menu svg { flex: none; }
+  .entrar {
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    padding: 9px 18px; border-radius: 999px; text-decoration: none;
+    font-size: 14px; font-weight: 600;
+    border: 1px solid rgba(255,45,68,.75); box-shadow: 0 0 14px rgba(255,45,68,.2) inset;
+    transition: background .2s, box-shadow .2s;
+  }
+  .entrar:hover { background: rgba(227,38,54,.16); box-shadow: 0 0 18px rgba(255,45,68,.35); }
 
   /* ---------- hero ---------- */
   .hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    background: radial-gradient(ellipse at 78% 40%, #1b0b12 0%, var(--ink) 62%);
-    padding: 56px 6% 48px;
+    max-width: 1180px; margin: 0 auto; padding: 48px max(16px, 5%) 40px;
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 32px;
   }
-  /* as linhas horizontais do fundo, iguais às do site da MIRA */
-  .hero::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35;
-    background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px);
-    background-size: 100% 56px;
+  .selo-topo {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 14px 7px 10px; border-radius: 999px;
+    background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35);
+    color: var(--gold); font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
   }
-  .alvo {
-    position: absolute; z-index: -1; width: 560px; max-width: none;
-    top: 50%; right: -120px; transform: translateY(-50%); opacity: .8;
+  .titulo { margin: 18px 0 6px; line-height: .86; text-transform: uppercase; }
+  .titulo .pre, .titulo .mira {
+    display: block; font-family: var(--cond); font-style: italic; font-weight: 800; letter-spacing: .04em;
+    background: linear-gradient(180deg, #ffffff 0%, #d8dce2 48%, #8b9099 52%, #eef0f3 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .alvo .gira { transform-origin: 400px 400px; animation: gira 60s linear infinite; }
-  @keyframes gira { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .alvo .gira { animation: none; } }
+  .titulo .pre { font-size: clamp(26px, 4.4vw, 44px); padding-left: .2em; }
+  .titulo .natal {
+    display: block; font-family: var(--cond); font-style: italic; font-weight: 900;
+    font-size: clamp(84px, 15vw, 168px); letter-spacing: -.01em; padding-right: .08em;
+    background: linear-gradient(180deg, #ff6b7a 0%, #ff2d44 38%, #c4071d 62%, #7a0412 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 22px rgba(255,45,68,.45)) drop-shadow(0 4px 0 rgba(0,0,0,.55));
+  }
+  .titulo .mira {
+    display: flex; align-items: center; gap: 14px;
+    font-size: clamp(34px, 5.6vw, 58px); margin-top: 4px; letter-spacing: .12em;
+  }
+  .titulo .mira::before, .titulo .mira::after {
+    content: ""; height: 2px; width: clamp(28px, 6vw, 70px);
+    background: linear-gradient(90deg, transparent, rgba(255,45,68,.9));
+  }
+  .titulo .mira::after { background: linear-gradient(90deg, rgba(255,45,68,.9), transparent); }
+  .chamada { max-width: 520px; margin: 18px 0 0; color: #d5cbcf; font-size: 17px; line-height: 1.55; }
+  .chamada b { color: var(--gold); font-weight: 600; }
 
-  .hero-conteudo { max-width: 960px; margin: 0 auto; }
-  .hero h1 {
-    margin: 22px 0 18px;
-    font-size: clamp(40px, 9vw, 84px); line-height: 1.04; letter-spacing: -.05em;
-    text-transform: uppercase;
+  .periodo {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 20px;
+    font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .06em; text-transform: uppercase;
   }
-  .hero h1 span { color: var(--red-bright); }
-  .periodo { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--gray); font-size: 14px; }
-  .periodo .technical { color: var(--red-bright); }
+  .periodo .seta { color: var(--red-bright); }
+  .periodo .fuso { font-family: Inter, sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--dim); }
 
-  .regras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-  .regra {
-    display: flex; align-items: baseline; gap: 8px;
-    background: rgba(17,17,22,.7); border: 1px solid #38383f; border-radius: 4px; padding: 9px 12px;
-    font-size: 12px; color: #c5c5ce;
+  .contagem { margin-top: 18px; }
+  .contagem-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gray); }
+  .contagem-caixas { display: flex; gap: 8px; margin-top: 8px; }
+  .cc {
+    min-width: 66px; padding: 8px 10px 7px; text-align: center; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--borda);
   }
-  .regra b { font-family: var(--titulo); font-size: 15px; color: var(--white); }
-  .regra .technical { color: var(--red-bright); font-size: 9px; }
+  .cc b { display: block; font-family: var(--cond); font-weight: 700; font-size: 30px; line-height: 1; }
+  .cc span { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .encerrada {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 14px; border-radius: 10px;
+    background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35); color: var(--gold); font-weight: 600;
+  }
+
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 15px 22px 15px 28px; border-radius: 999px; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .05em; text-transform: uppercase;
+    background: linear-gradient(180deg, #3a0910, #16070a);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 28px rgba(255,45,68,.45), inset 0 0 18px rgba(255,45,68,.25);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(255,45,68,.18), 0 0 38px rgba(255,45,68,.6), inset 0 0 18px rgba(255,45,68,.3); }
+  .cta svg { color: var(--red-bright); }
+  .cta-2 {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 15px 22px; border-radius: 999px; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .05em; text-transform: uppercase;
+    color: #e6dde0; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03);
+    transition: border-color .2s, color .2s;
+  }
+  .cta-2:hover { border-color: rgba(242,194,91,.6); color: var(--gold); }
+
+  /* ---------- a caixa ---------- */
+  .caixa-palco { position: relative; display: flex; justify-content: center; }
+  .caixa { width: min(100%, 470px); height: auto; overflow: visible; }
+  .caixa .flutua { animation: flutua 5s ease-in-out infinite; }
+  .caixa .tampa { transform-origin: 80px 196px; animation: espia 5s ease-in-out infinite; }
+  .caixa .fresta { animation: fresta 5s ease-in-out infinite; }
+  .caixa .orbita { stroke-dasharray: 120 60 30 60; animation: orbita 9s linear infinite; }
+  .caixa .orbita-2 { stroke-dasharray: 60 140; animation: orbita 6s linear infinite reverse; }
+  .caixa .brilho { animation: brilho 2.6s ease-in-out infinite; }
+  .caixa .brilho:nth-of-type(2n) { animation-delay: -1.3s; }
+  @keyframes flutua { 50% { transform: translateY(-10px); } }
+  @keyframes espia { 0%, 55%, 100% { transform: rotate(0); } 70%, 82% { transform: rotate(-7deg) translateY(-6px); } }
+  @keyframes fresta { 0%, 55%, 100% { opacity: .15; } 70%, 82% { opacity: 1; } }
+  @keyframes orbita { to { stroke-dashoffset: -540; } }
+  @keyframes brilho { 50% { opacity: .2; transform: scale(.6); } }
+  .caixa .brilho { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .caixa .flutua, .caixa .tampa, .caixa .fresta, .caixa .orbita, .caixa .orbita-2, .caixa .brilho { animation: none; }
+  }
+  .ao-vivo-agora {
+    position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: rgba(10,6,8,.85); border: 1px solid rgba(255,45,68,.45);
+  }
 
   /* ---------- seções ---------- */
-  main { max-width: 960px; margin: 0 auto; padding: 0 6% 40px; }
-  @media (min-width: 1100px) { main { padding-left: 0; padding-right: 0; } }
-  .secao-topo {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    margin: 40px 0 18px; padding-top: 22px; border-top: 1px solid var(--line);
+  main { max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
+  section[id] { scroll-margin-top: 80px; }
+  .secao { margin-top: 56px; }
+  .faixa {
+    display: flex; justify-content: center; margin-bottom: 28px;
   }
-  .secao-topo > .technical { border-left: 1px solid rgba(227,38,54,.35); padding-left: 12px; text-align: right; }
+  .faixa h2 {
+    position: relative; display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 28px; border-radius: 16px;
+    font-family: var(--cond); font-weight: 700; font-size: clamp(24px, 4vw, 32px); letter-spacing: .04em; text-transform: uppercase;
+    background: linear-gradient(180deg, #1d0b0f, #0d0709);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.1), 0 0 26px rgba(255,45,68,.35);
+  }
+  .faixa h2 svg { color: var(--gold); flex: none; }
+  .faixa-sub { margin: -14px 0 26px; text-align: center; color: var(--gray); font-size: 13px; }
 
   /* ---------- pódio ---------- */
-  .podio { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 12px; }
-  .degrau {
-    position: relative; min-width: 0; text-align: center;
-    background: var(--card); border: 1px solid var(--borda); border-radius: 4px;
-    padding: 16px 12px 20px;
+  .podio { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 14px; }
+  .degrau { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+  .degrau.p1 { order: 2; } .degrau.p2 { order: 1; } .degrau.p3 { order: 3; }
+  .cartao {
+    position: relative; text-align: center; min-width: 0;
+    background: var(--card); border: 1px solid var(--borda); border-radius: 14px;
+    padding: 18px 12px 16px; margin-bottom: 22px;
     transition: transform .25s, border-color .25s;
   }
-  .degrau:hover { transform: translateY(-4px); border-color: var(--red); }
-  .degrau.p1 {
-    order: 2; padding-top: 22px; padding-bottom: 26px;
-    border-color: var(--red); border-top: 2px solid var(--red-bright);
-    box-shadow: 0 0 36px rgba(227,38,54,.18);
-  }
-  .degrau.p2 { order: 1; border-top-color: #962835; }
-  .degrau.p3 { order: 3; border-top-color: #6d1423; }
-  .degrau-topo { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .degrau-topo .technical { font-size: 9px; }
-  .selo { font-family: var(--mono); font-size: 8px; letter-spacing: .1em; color: #a85761; }
-  .degrau.p1 .selo { color: var(--red-bright); }
-  .degrau .foto {
-    display: block; width: 64px; height: 64px; margin: 18px auto 12px;
-    border-radius: 50%; object-fit: cover; background: var(--surface);
+  .cartao:hover { transform: translateY(-4px); border-color: rgba(255,45,68,.7); }
+  .p1 .cartao { border-color: rgba(242,194,91,.6); box-shadow: 0 0 34px rgba(242,194,91,.14), 0 0 0 1px rgba(242,194,91,.2) inset; padding-top: 26px; }
+  .coroa { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); filter: drop-shadow(0 0 10px rgba(242,194,91,.6)); }
+  .cartao .foto {
+    display: block; width: 70px; height: 70px; margin: 0 auto 12px;
+    border-radius: 50%; object-fit: cover; background: var(--card-solida);
     border: 2px solid var(--borda);
   }
-  .degrau.p1 .foto {
-    width: 88px; height: 88px; border-color: var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(227,38,54,.15), 0 0 24px rgba(255,51,71,.35);
-  }
-  .degrau .nome {
-    font-family: var(--titulo); font-weight: 700; font-size: 16px; letter-spacing: -.02em;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .degrau .arroba { font-size: 11px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
-  .degrau .pts {
-    margin-top: 12px; font-family: var(--titulo); font-weight: 700; font-size: 26px; letter-spacing: -.03em;
-    color: var(--white);
-  }
-  .degrau.p1 .pts { color: var(--red-bright); font-size: 32px; }
-  .pts small { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--dim); margin-left: 4px; font-weight: 400; }
-  .canto { position: absolute; right: 10px; bottom: 6px; font-family: var(--mono); font-size: 13px; color: #714049; }
+  .p1 .foto { width: 92px; height: 92px; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242,194,91,.14), 0 0 22px rgba(242,194,91,.35); }
+  .p2 .foto { border-color: var(--silver); }
+  .p3 .foto { border-color: var(--bronze); }
+  .cartao .nome { font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cartao .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .cartao .pts { margin-top: 10px; font-family: var(--cond); font-weight: 800; font-size: 30px; line-height: 1; }
+  .p1 .cartao .pts { color: var(--gold); font-size: 36px; }
+  .pts small { font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--dim); margin-left: 4px; }
 
-  /* ---------- lista do 4º em diante ---------- */
-  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .linha {
-    display: grid; grid-template-columns: 40px 42px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--borda); border-radius: 4px; padding: 10px 14px;
-    transition: border-color .2s;
+  /* o pedestal: um cilindro escuro com a borda acesa e neve no topo */
+  .pedestal {
+    position: relative; height: var(--h, 110px);
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(90deg, #0b0809 0%, #241015 38%, #2e1219 52%, #120a0c 100%);
+    border: 1px solid rgba(255,45,68,.35); border-top: none; border-radius: 0 0 12px 12px;
+    box-shadow: inset 0 -3px 0 rgba(255,45,68,.75), 0 12px 34px rgba(227,38,54,.22);
   }
-  .linha:hover { border-color: #63242e; }
-  .linha .pos { font-family: var(--titulo); font-size: 14px; color: var(--red-bright); text-align: center; }
-  .linha img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 1px solid var(--borda); }
-  .linha .quem { min-width: 0; }
-  .linha .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .linha .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .linha .pts { font-family: var(--titulo); font-weight: 700; font-size: 18px; white-space: nowrap; }
+  .pedestal::before {
+    content: ""; position: absolute; left: -1px; right: -1px; top: -15px; height: 30px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 35%, #ffffff 0 38%, #e3e8ee 55%, #a9b0b9 72%, #3a1a20 74%, #1a0c0f 100%);
+    box-shadow: 0 0 0 1px rgba(255,45,68,.35);
+  }
+  .p1 .pedestal { --h: 150px; }
+  .p2 .pedestal { --h: 112px; }
+  .p3 .pedestal { --h: 88px; }
+  .lugar { position: relative; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+  .lugar svg { position: absolute; width: 86px; height: 86px; }
+  .lugar b { position: relative; font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 50px; line-height: 1; }
+  .p1 .lugar { color: var(--gold); } .p1 .lugar b { font-size: 62px; text-shadow: 0 0 18px rgba(242,194,91,.5); }
+  .p1 .lugar svg { width: 104px; height: 104px; }
+  .p2 .lugar { color: var(--silver); }
+  .p3 .lugar { color: var(--bronze); }
 
   .vivo {
     display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: middle;
-    font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--red-bright);
-    border: 1px solid rgba(255,51,71,.4); border-radius: 2px; padding: 1px 5px;
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--red-bright);
+    border: 1px solid rgba(255,45,68,.45); border-radius: 4px; padding: 2px 6px;
   }
-  .degrau .vivo { margin: 8px 0 0; }
-  .vivo .live-dot { width: 5px; height: 5px; animation: pisca 1.6s ease-in-out infinite; }
+  .cartao .vivo { margin: 8px 0 0; }
+  .live-dot { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--red-bright); box-shadow: 0 0 8px rgba(255,45,68,.7); animation: pisca 1.6s ease-in-out infinite; }
   @keyframes pisca { 50% { opacity: .3; } }
-  @media (prefers-reduced-motion: reduce) { .vivo .live-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+  /* ---------- lista do 4º em diante ---------- */
+  .lista-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 40px 0 12px; }
+  .lista-topo h3 { font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; }
+  .lista-topo span { font-size: 12px; color: var(--dim); }
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .linha {
+    display: grid; grid-template-columns: 40px 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px;
+    transition: border-color .2s;
+  }
+  .linha:hover { border-color: rgba(255,45,68,.5); }
+  .linha .pos { font-family: var(--cond); font-weight: 800; font-style: italic; font-size: 22px; color: var(--red-bright); text-align: center; }
+  .linha img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card-solida); border: 1px solid var(--line); }
+  .linha .quem { min-width: 0; }
+  .linha .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha .arroba { font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha .pts { font-family: var(--cond); font-weight: 800; font-size: 24px; white-space: nowrap; }
 
   .vazio {
-    text-align: center; color: var(--gray); padding: 48px 16px;
-    border: 1px dashed var(--borda); border-radius: 4px;
+    text-align: center; color: var(--gray); padding: 44px 16px; line-height: 1.6;
+    background: var(--card); border: 1px dashed var(--borda); border-radius: 14px;
   }
-  .vazio .technical { display: block; margin-bottom: 8px; color: var(--red-bright); }
+  .vazio b { display: block; margin-bottom: 4px; font-family: var(--cond); font-size: 24px; letter-spacing: .04em; text-transform: uppercase; color: var(--white); }
+
+  /* ---------- como funciona ---------- */
+  .regras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .regra {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 26px 18px 22px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(40,10,16,.9), rgba(14,8,10,.92));
+    border: 1px solid var(--borda);
+  }
+  .regra::after {
+    content: ""; position: absolute; left: 50%; top: -60px; width: 180px; height: 120px; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(255,45,68,.22), transparent); pointer-events: none;
+  }
+  .regra .icone {
+    display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%;
+    color: var(--gold); background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35);
+  }
+  .regra .vale { margin-top: 14px; font-family: var(--cond); font-weight: 800; font-size: 52px; line-height: .95; color: var(--white); }
+  .regra .vale small { font-size: 18px; font-weight: 700; letter-spacing: .1em; color: var(--red-bright); margin-left: 4px; }
+  .regra h3 { margin-top: 8px; font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; }
+  .regra p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--gray); }
+  .detalhes {
+    list-style: none; margin: 18px 0 0; padding: 18px 20px; display: grid; gap: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    font-size: 14px; line-height: 1.5; color: #d2c8cc;
+  }
+  .detalhes li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+  .detalhes li::before { content: "✦"; color: var(--red-bright); font-size: 12px; line-height: 1.75; }
+
+  /* ---------- prêmio ---------- */
+  .premio {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px;
+    padding: 28px 32px; border-radius: 20px;
+    background:
+      radial-gradient(400px 220px at 10% 50%, rgba(242,194,91,.12), transparent 70%),
+      linear-gradient(180deg, rgba(40,10,16,.9), rgba(14,8,10,.92));
+    border: 1px solid rgba(242,194,91,.4);
+    box-shadow: 0 0 40px rgba(242,194,91,.08);
+  }
+  .premio svg { width: 150px; height: auto; filter: drop-shadow(0 0 18px rgba(255,45,68,.4)); }
+  .premio .etiqueta { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .premio h3 {
+    margin-top: 6px; font-family: var(--cond); font-style: italic; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(36px, 6vw, 60px); line-height: .95;
+  }
+  .premio h3 span { color: var(--red-bright); }
+  .premio p { margin: 12px 0 0; color: var(--gray); line-height: 1.6; max-width: 520px; }
 
   /* ---------- rodapé ---------- */
   .rodape {
-    position: relative; margin-top: 40px; padding: 22px 36px 8px 0; border-top: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 6px; color: var(--gray); font-size: 12px;
+    margin-top: 56px; padding: 22px 0 8px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; color: var(--dim); font-size: 12px;
   }
   .rodape .aviso { color: var(--red-bright); }
-  /* A entrada do administrador: de propósito no canto e apagada. O público não
-     precisa dela, mas quem cuida da campanha acha sem decorar o endereço. */
-  .adm {
-    position: absolute; right: 0; bottom: 4px;
-    display: flex; align-items: center; justify-content: center;
-    width: 28px; height: 28px; border-radius: 4px;
-    color: var(--dim); opacity: .35; border: 1px solid transparent;
-    transition: opacity .2s, color .2s, border-color .2s;
+
+  /* ---------- telas médias ---------- */
+  @media (max-width: 960px) {
+    .menu a span { display: none; }
+    .menu a { padding: 9px 11px; }
+    .hero { grid-template-columns: 1fr; padding-top: 32px; text-align: center; }
+    .hero-texto { display: flex; flex-direction: column; align-items: center; }
+    .titulo .pre { padding-left: 0; }
+    .titulo .mira { justify-content: center; }
+    .chamada { margin-left: auto; margin-right: auto; }
+    .periodo, .contagem-caixas, .acoes { justify-content: center; }
+    .caixa { width: min(100%, 400px); }
   }
-  .adm:hover, .adm:focus-visible { opacity: 1; color: var(--red-bright); border-color: rgba(227,38,54,.4); outline: none; }
 
   /* ---------- celular ---------- */
   @media (max-width: 640px) {
-    .topo .technical { display: none; }
-    .hero { padding: 36px 6% 36px; }
-    .alvo { width: 420px; right: -190px; opacity: .45; }
-    .regra { font-size: 11px; padding: 8px 10px; }
-    .secao-topo { margin-top: 32px; }
+    .topo { gap: 8px; }
+    .brand { width: 74px; }
+    .brand img { height: 34px; }
+    .menu { gap: 0; }
+    .menu a { padding: 8px; }
+    .entrar { padding: 8px 12px; }
+    .entrar span { display: none; }
+    .hero { padding-top: 24px; padding-bottom: 24px; gap: 8px; }
+    .chamada { font-size: 15px; }
+    .cc { min-width: 0; flex: 1; padding: 7px 4px; }
+    .cc b { font-size: 24px; }
+    .contagem-caixas { width: 100%; max-width: 340px; }
+    .acoes { width: 100%; flex-direction: column; align-items: stretch; }
+    .cta, .cta-2 { justify-content: center; font-size: 19px; }
+    .caixa { width: min(100%, 320px); }
+    .secao { margin-top: 44px; }
     .podio { gap: 6px; }
-    .degrau { padding: 12px 6px 16px; }
-    .degrau.p1 { padding-top: 16px; padding-bottom: 20px; }
-    .degrau-topo { flex-direction: column; gap: 2px; }
-    .degrau .foto { width: 52px; height: 52px; margin: 12px auto 8px; }
-    .degrau.p1 .foto { width: 68px; height: 68px; }
-    .degrau .nome { font-size: 13px; }
-    .degrau .pts { font-size: 20px; }
-    .degrau.p1 .pts { font-size: 24px; }
-    .pts small { display: block; margin: 2px 0 0; }
-    .canto { display: none; }
-    .linha { grid-template-columns: 28px 36px minmax(0, 1fr) auto; gap: 10px; padding: 9px 10px; }
+    .cartao { padding: 14px 6px 12px; border-radius: 12px; margin-bottom: 18px; }
+    .p1 .cartao { padding-top: 22px; }
+    .cartao .foto { width: 50px; height: 50px; margin-bottom: 8px; }
+    .p1 .foto { width: 64px; height: 64px; }
+    .cartao .nome { font-size: 15px; }
+    .cartao .arroba { font-size: 10px; }
+    .cartao .pts { font-size: 21px; }
+    .p1 .cartao .pts { font-size: 25px; }
+    .pts small { display: block; margin: 3px 0 0; }
+    .coroa { width: 34px; top: -18px; }
+    .p1 .pedestal { --h: 104px; }
+    .p2 .pedestal { --h: 80px; }
+    .p3 .pedestal { --h: 64px; }
+    .lugar b { font-size: 34px; } .p1 .lugar b { font-size: 42px; }
+    .lugar svg { width: 58px; height: 58px; } .p1 .lugar svg { width: 72px; height: 72px; }
+    .linha { grid-template-columns: 28px 36px minmax(0, 1fr) auto; gap: 10px; padding: 9px 12px; }
     .linha img { width: 36px; height: 36px; }
+    .linha .pts { font-size: 20px; }
     .linha .pts small { display: inline; margin-left: 3px; }
+    .regras { grid-template-columns: 1fr; }
+    .regra { display: grid; grid-template-columns: auto 1fr; text-align: left; align-items: center; gap: 4px 16px; padding: 18px; }
+    .regra .icone { grid-row: span 3; }
+    .regra .vale { margin-top: 0; font-size: 40px; }
+    .regra h3 { margin-top: 0; font-size: 19px; }
+    .regra p { margin-top: 0; }
+    .premio { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 24px 18px; gap: 14px; }
+    .premio svg { width: 120px; }
   }
 </style>
 </head>
 <body>
+<canvas id="neve" aria-hidden="true"></canvas>
+
+<!-- louros e coroa do pódio, desenhados uma vez e reaproveitados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="louro" viewBox="0 0 100 100">
+      <g fill="currentColor" opacity=".9">
+        <path d="M40 90 Q14 62 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="31" cy="80" rx="4" ry="9" transform="rotate(-48 31 80)"/>
+        <ellipse cx="23" cy="68" rx="4" ry="9" transform="rotate(-28 23 68)"/>
+        <ellipse cx="19" cy="55" rx="4" ry="9" transform="rotate(-10 19 55)"/>
+        <ellipse cx="19" cy="42" rx="4" ry="9" transform="rotate(8 19 42)"/>
+        <ellipse cx="22" cy="29" rx="4" ry="8.5" transform="rotate(24 22 29)"/>
+        <ellipse cx="37" cy="74" rx="3.4" ry="7.5" transform="rotate(-70 37 74)"/>
+        <ellipse cx="30" cy="60" rx="3.4" ry="7.5" transform="rotate(-55 30 60)"/>
+        <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
+      </g>
+      <g fill="currentColor" opacity=".9" transform="translate(100 0) scale(-1 1)">
+        <path d="M40 90 Q14 62 26 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="31" cy="80" rx="4" ry="9" transform="rotate(-48 31 80)"/>
+        <ellipse cx="23" cy="68" rx="4" ry="9" transform="rotate(-28 23 68)"/>
+        <ellipse cx="19" cy="55" rx="4" ry="9" transform="rotate(-10 19 55)"/>
+        <ellipse cx="19" cy="42" rx="4" ry="9" transform="rotate(8 19 42)"/>
+        <ellipse cx="22" cy="29" rx="4" ry="8.5" transform="rotate(24 22 29)"/>
+        <ellipse cx="37" cy="74" rx="3.4" ry="7.5" transform="rotate(-70 37 74)"/>
+        <ellipse cx="30" cy="60" rx="3.4" ry="7.5" transform="rotate(-55 30 60)"/>
+        <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
+      </g>
+    </symbol>
+    <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c25b"/><stop offset="1" stop-color="#9a6514"/>
+    </linearGradient>
+    <symbol id="coroa" viewBox="0 0 48 34">
+      <path d="M4 26 L7 8 L16 17 L24 3 L32 17 L41 8 L44 26 Z" fill="url(#ouro)" stroke="#7a4d0c" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="4" y="26" width="40" height="6" rx="2" fill="url(#ouro)" stroke="#7a4d0c" stroke-width="1.2"/>
+      <circle cx="7" cy="8" r="2.6" fill="#fff1c2"/><circle cx="24" cy="3" r="2.8" fill="#fff1c2"/><circle cx="41" cy="8" r="2.6" fill="#fff1c2"/>
+      <circle cx="24" cy="20" r="2.6" fill="#ff2d44"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="tudo">
 <header class="topo">
-  <a class="brand" href="/mira.html" aria-label="MIRA Agency — ranking">
-    <img src="/assets/mira-logo.png" alt="MIRA" width="96" height="48">
+  <a class="brand" href="#inicio" aria-label="MIRA Agency — início">
+    <img src="/assets/mira-logo.png" alt="MIRA" width="92" height="42">
     <span>AGENCY</span>
   </a>
-  <span class="technical">Ranking oficial / Campanha</span>
+  <nav class="menu" aria-label="Seções">
+    <a href="#inicio" class="ativo" data-secao="inicio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span>Início</span>
+    </a>
+    <a href="#ranking" data-secao="ranking">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      <span>Ranking</span>
+    </a>
+    <a href="#como-funciona" data-secao="como-funciona">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <span>Como funciona</span>
+    </a>
+    <a href="#premio" data-secao="premio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
+      <span>Prêmio</span>
+    </a>
+  </nav>
+  <a class="entrar" href="/login.html" aria-label="Entrar (área do administrador)">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z"/></svg>
+    <span>Entrar</span>
+  </a>
 </header>
 
-<section class="hero">
-  <svg class="alvo" viewBox="0 0 800 800" fill="none" aria-hidden="true">
-    <defs>
-      <radialGradient id="luz"><stop stop-color="#E32636" stop-opacity=".14"/><stop offset="1" stop-color="#E32636" stop-opacity="0"/></radialGradient>
-    </defs>
-    <circle cx="400" cy="400" r="395" fill="url(#luz)"/>
-    <g class="gira">
-      <circle cx="400" cy="400" r="330" stroke="#E32636" stroke-opacity=".35" stroke-width="8" stroke-dasharray="1 23"/>
-      <circle cx="400" cy="400" r="290" stroke="#FF3347" stroke-opacity=".55" stroke-width="12" stroke-dasharray="520 160 300 420"/>
-    </g>
-    <circle cx="400" cy="400" r="344" stroke="#E32636" stroke-opacity=".2"/>
-    <circle cx="400" cy="400" r="225" stroke="#E32636" stroke-opacity=".2"/>
-    <circle cx="400" cy="400" r="150" stroke="#E32636" stroke-opacity=".25" stroke-dasharray="2 8"/>
-    <circle cx="400" cy="400" r="66" stroke="#FF3347" stroke-opacity=".7"/>
-    <circle cx="400" cy="400" r="5" fill="#FF3347"/>
-    <path d="M400 20v150M400 630v150M20 400h150M630 400h150" stroke="#FF3347" stroke-opacity=".45" stroke-width="2"/>
-  </svg>
+<section class="hero" id="inicio">
+  <div class="hero-texto">
+    <span class="selo-topo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
+      Caixa surpresa
+    </span>
+    <h1 class="titulo">
+      <span class="pre">Campanha de</span>
+      <span class="natal">Natal</span>
+      <span class="mira">Mira</span>
+    </h1>
+    <p class="chamada">Faça live no TikTok, junte pontos e dispute a <b>caixa surpresa</b> da MIRA. Valendo um <b>presente surpresa</b>.</p>
+    <div class="periodo" id="periodo" aria-live="polite"></div>
+    <div class="contagem" id="contagem" hidden>
+      <div class="contagem-rotulo" id="contagemRotulo"></div>
+      <div class="contagem-caixas" role="timer" aria-live="off">
+        <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
+        <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
+        <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
+        <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
+      </div>
+    </div>
+    <div class="encerrada" id="encerrada" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+      Campanha encerrada — ranking final
+    </div>
+    <div class="acoes">
+      <a class="cta" href="#como-funciona">Participe da campanha
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a class="cta-2" href="#ranking">Ver ranking</a>
+    </div>
+  </div>
 
-  <div class="hero-conteudo">
-    <div class="eyebrow"><span class="live-dot"></span> Campanha oficial <span class="tag">TIKTOK LIVE</span></div>
-    <h1>Tem leão<br><span>na mira! 🎯</span></h1>
-    <div class="periodo" id="periodo"></div>
-    <div class="regras" id="regras" aria-label="Como pontuar"></div>
+  <div class="caixa-palco">
+    <!-- A caixa surpresa: a tampa "espia" de tempos em tempos e deixa vazar a luz -->
+    <svg class="caixa" viewBox="0 0 400 420" role="img" aria-label="Caixa de presente vermelha com laço dourado e o símbolo da MIRA">
+      <defs>
+        <linearGradient id="frente" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#d0142a"/><stop offset=".55" stop-color="#8e0a19"/><stop offset="1" stop-color="#4a0510"/>
+        </linearGradient>
+        <linearGradient id="tampaCor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e01b31"/><stop offset="1" stop-color="#7d0816"/>
+        </linearGradient>
+        <linearGradient id="fita" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#9a6514"/><stop offset=".35" stop-color="#f7d27a"/><stop offset=".6" stop-color="#e4ae46"/><stop offset="1" stop-color="#8c5a10"/>
+        </linearGradient>
+        <linearGradient id="prata" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ced6"/><stop offset=".52" stop-color="#7d838d"/><stop offset="1" stop-color="#e9ecf0"/>
+        </linearGradient>
+        <radialGradient id="luzDentro" cx=".5" cy="1" r=".9">
+          <stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".85"/><stop offset="1" stop-color="#ff2d44" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="chao" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ff2d44" stop-opacity=".55"/><stop offset="1" stop-color="#ff2d44" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="neon" x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- base iluminada -->
+      <ellipse cx="200" cy="378" rx="190" ry="40" fill="url(#chao)"/>
+      <ellipse cx="200" cy="372" rx="150" ry="24" fill="#120a0c" stroke="#ff2d44" stroke-opacity=".8" stroke-width="2.5" filter="url(#neon)"/>
+      <ellipse cx="200" cy="368" rx="120" ry="16" fill="none" stroke="#ff2d44" stroke-opacity=".35"/>
+
+      <!-- órbita: metade de trás -->
+      <g transform="rotate(-10 200 280)">
+        <ellipse cx="200" cy="280" rx="188" ry="52" fill="none" stroke="#ff2d44" stroke-opacity=".35" stroke-width="2"/>
+      </g>
+
+      <g class="flutua">
+        <!-- luz que escapa quando a tampa levanta -->
+        <ellipse class="fresta" cx="200" cy="182" rx="118" ry="34" fill="url(#luzDentro)"/>
+
+        <!-- corpo -->
+        <rect x="92" y="190" width="216" height="160" rx="6" fill="url(#frente)"/>
+        <rect x="92" y="190" width="216" height="160" rx="6" fill="none" stroke="#ff5566" stroke-opacity=".45"/>
+        <path d="M100 210 L140 196 M268 330 L300 318" stroke="#ffffff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
+        <rect x="186" y="190" width="28" height="160" fill="url(#fita)"/>
+
+        <!-- o símbolo da MIRA: mira com o M no centro -->
+        <g transform="translate(200 270)">
+          <circle r="44" fill="#14080b" stroke="#ff2d44" stroke-width="3" filter="url(#neon)"/>
+          <circle r="34" fill="none" stroke="#ff2d44" stroke-opacity=".5" stroke-dasharray="3 5"/>
+          <path d="M0 -56v16M0 40v16M-56 0h16M40 0h16" stroke="#ff2d44" stroke-width="3" stroke-linecap="round"/>
+          <text x="0" y="16" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-style="italic" font-weight="900" font-size="50" fill="url(#prata)">M</text>
+        </g>
+
+        <!-- tampa -->
+        <g class="tampa">
+          <rect x="80" y="152" width="240" height="44" rx="6" fill="url(#tampaCor)"/>
+          <rect x="80" y="152" width="240" height="44" rx="6" fill="none" stroke="#ff6677" stroke-opacity=".5"/>
+          <rect x="184" y="152" width="32" height="44" fill="url(#fita)"/>
+          <!-- neve em cima da tampa -->
+          <path d="M82 158 Q82 146 96 146 L304 146 Q318 146 318 158 Q306 166 296 160 Q286 170 270 162 Q258 172 244 162 Q232 168 222 160 L178 160 Q166 170 154 161 Q140 172 128 162 Q114 170 104 161 Q92 168 82 158 Z" fill="#f4f7fa"/>
+          <path d="M96 146 L304 146" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <!-- laço -->
+          <path d="M200 146 C170 104 120 112 136 140 C146 156 180 152 200 146 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1.5"/>
+          <path d="M200 146 C230 104 280 112 264 140 C254 156 220 152 200 146 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1.5"/>
+          <path d="M196 148 L176 176 M204 148 L224 176" stroke="#c98d22" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="200" cy="146" rx="13" ry="10" fill="#f2c25b" stroke="#7a4d0c" stroke-width="1.5"/>
+        </g>
+      </g>
+
+      <!-- órbita: metade da frente, por cima da caixa -->
+      <g transform="rotate(-10 200 280)" filter="url(#neon)">
+        <path class="orbita" d="M12 280 A188 52 0 0 0 388 280" fill="none" stroke="#ff2d44" stroke-width="3" stroke-linecap="round"/>
+        <path class="orbita-2" d="M12 280 A188 52 0 0 0 388 280" fill="none" stroke="#ffd0d6" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- faíscas -->
+      <g fill="#ffd27a">
+        <circle class="brilho" cx="70" cy="120" r="3"/>
+        <circle class="brilho" cx="336" cy="98" r="2.5"/>
+        <circle class="brilho" cx="352" cy="214" r="2"/>
+        <circle class="brilho" cx="52" cy="236" r="2.2"/>
+        <circle class="brilho" cx="300" cy="60" r="1.8"/>
+        <circle class="brilho" cx="110" cy="70" r="1.6"/>
+      </g>
+    </svg>
+    <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
   </div>
 </section>
 
 <main>
-  <div class="secao-topo">
-    <span class="eyebrow">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
-      Top 3
-    </span>
-    <span class="technical" id="atualizadoTopo"></span>
-  </div>
-
-  <section class="podio" id="podio" aria-label="Top 3"></section>
-
-  <div class="vazio" id="vazio" hidden>
-    <span class="technical">Missão iniciada</span>
-    O ranking aparece aqui assim que as lives começarem.
-  </div>
-
-  <div id="blocoLista" hidden>
-    <div class="secao-topo">
-      <span class="eyebrow">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        Classificação
-      </span>
-      <span class="technical">Desempate: diamantes, depois horas</span>
+  <section class="secao" id="ranking" aria-labelledby="tituloRanking">
+    <div class="faixa">
+      <h2 id="tituloRanking">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>
+        <span id="tituloRankingTexto">Ranking da campanha</span>
+      </h2>
     </div>
-    <ol class="lista" id="lista"></ol>
-  </div>
+    <p class="faixa-sub" id="atualizadoTopo"></p>
+
+    <div class="podio" id="podio" aria-label="Top 3"></div>
+
+    <div class="vazio" id="vazio" hidden>
+      <b>A caixa ainda está fechada</b>
+      O ranking aparece aqui assim que as lives da campanha começarem.
+    </div>
+
+    <div id="blocoLista" hidden>
+      <div class="lista-topo">
+        <h3>Classificação</h3>
+        <span>Desempate: diamantes, depois horas</span>
+      </div>
+      <ol class="lista" id="lista"></ol>
+    </div>
+  </section>
+
+  <section class="secao" id="como-funciona" aria-labelledby="tituloComo">
+    <div class="faixa">
+      <h2 id="tituloComo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
+        Como funciona
+      </h2>
+    </div>
+    <div class="regras" id="regras" aria-label="Como pontuar"></div>
+    <ul class="detalhes" id="detalhes"></ul>
+  </section>
+
+  <section class="secao" id="premio" aria-labelledby="tituloPremio">
+    <div class="faixa">
+      <h2 id="tituloPremio">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
+        Prêmio
+      </h2>
+    </div>
+    <div class="premio">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="52" width="84" height="58" rx="4" fill="url(#frente)"/>
+        <rect x="12" y="38" width="96" height="18" rx="4" fill="url(#tampaCor)"/>
+        <rect x="52" y="38" width="16" height="72" fill="url(#fita)"/>
+        <path d="M60 38 C46 18 24 22 31 34 C36 42 50 40 60 38 Z M60 38 C74 18 96 22 89 34 C84 42 70 40 60 38 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1"/>
+        <path d="M14 42 Q14 34 22 34 L98 34 Q106 34 106 42 Q98 46 90 41 Q80 47 70 41 L50 41 Q40 47 30 41 Q22 46 14 42 Z" fill="#f4f7fa"/>
+        <text x="60" y="94" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="900" font-size="34" fill="#ffd27a">?</text>
+      </svg>
+      <div>
+        <div class="etiqueta">Caixa surpresa</div>
+        <h3>Valendo um <span>presente surpresa</span></h3>
+        <p>O que tem dentro da caixa? Surpresa. Faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
+      </div>
+    </div>
+  </section>
 
   <footer class="rodape">
     <div id="atualizado">Carregando…</div>
     <div class="aviso" id="aviso" hidden>Sem conexão agora — mostrando os últimos dados.</div>
-    <a class="adm" href="/login.html" title="Área do administrador" aria-label="Área do administrador">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    </a>
+    <div>MIRA Agency · Campanha de Natal</div>
   </footer>
 </main>
+</div>
 
 <script>
   // Avatar padrão embutido: não depende de rede nem da foto do TikTok, que é
   // URL assinada e vence.
   const AVATAR_PADRAO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-    '<rect width="64" height="64" fill="#111116"/>' +
-    '<circle cx="32" cy="25" r="11" fill="#3a3a44"/>' +
-    '<path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="#3a3a44"/></svg>');
+    '<rect width="64" height="64" fill="#120b0d"/>' +
+    '<circle cx="32" cy="25" r="11" fill="#3f2a30"/>' +
+    '<path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="#3f2a30"/></svg>');
 
-  const fmtData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  // As datas da campanha são de Brasília: quem abre de outro fuso vê o mesmo dia.
+  const FUSO = 'America/Sao_Paulo';
+  const fmtDia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: FUSO });
+  const fmtDiaHora = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: FUSO });
   const fmtHora = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const fmtNum = new Intl.NumberFormat('pt-BR');
   const dois = n => String(n).padStart(2, '0');
   const $ = id => document.getElementById(id);
+  const SVG = 'http://www.w3.org/2000/svg';
 
   // tudo que vem do TikTok entra por textContent/src — nunca por innerHTML
   function el(tag, classe, texto) {
@@ -328,6 +717,20 @@
     if (classe) e.className = classe;
     if (texto !== undefined) e.textContent = texto;
     return e;
+  }
+
+  // ícone a partir do sprite lá de cima (só desenho fixo, nada de fora)
+  function usar(id, largura, altura, classe) {
+    const s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('viewBox', id === 'coroa' ? '0 0 48 34' : '0 0 100 100');
+    s.setAttribute('width', largura);
+    s.setAttribute('height', altura);
+    s.setAttribute('aria-hidden', 'true');
+    if (classe) s.setAttribute('class', classe);
+    const u = document.createElementNS(SVG, 'use');
+    u.setAttribute('href', '#' + id);
+    s.append(u);
+    return s;
   }
 
   function foto(url, classe) {
@@ -347,7 +750,7 @@
   }
 
   function pontos(total, classe) {
-    const p = el('div', classe, fmtNum.format(total));
+    const p = el('div', classe + ' num', fmtNum.format(total));
     p.append(el('small', '', 'PTS'));
     return p;
   }
@@ -355,15 +758,21 @@
   function desenharPodio(top) {
     const podio = $('podio');
     podio.replaceChildren();
-    const selos = ['LÍDER', 'VICE', '3º LUGAR'];
     top.forEach((s, i) => {
       const d = el('div', 'degrau p' + (i + 1));
-      const topo = el('div', 'degrau-topo');
-      topo.append(el('span', 'technical', 'POS. ' + dois(i + 1)), el('span', 'selo', selos[i]));
-      const nome = el('div', 'nome', s.nome);
-      d.append(topo, foto(s.avatar, 'foto'), nome, el('div', 'arroba', '@' + s.arroba));
-      if (s.aoVivo) d.append(vivo());
-      d.append(pontos(s.total, 'pts'), el('span', 'canto', '+'));
+      const cartao = el('div', 'cartao');
+      if (i === 0) cartao.append(usar('coroa', 44, 32, 'coroa'));
+      cartao.append(foto(s.avatar, 'foto'), el('div', 'nome', s.nome), el('div', 'arroba', '@' + s.arroba));
+      if (s.aoVivo) cartao.append(vivo());
+      cartao.append(pontos(s.total, 'pts'));
+
+      const pedestal = el('div', 'pedestal');
+      const lugar = el('div', 'lugar');
+      lugar.append(usar('louro', 86, 86), el('b', '', String(i + 1)));
+      pedestal.append(lugar);
+      pedestal.setAttribute('aria-label', (i + 1) + 'º lugar');
+
+      d.append(cartao, pedestal);
       podio.append(d);
     });
     podio.hidden = top.length === 0;
@@ -384,36 +793,96 @@
     $('blocoLista').hidden = resto.length === 0;
   }
 
+  const ICONES = {
+    indicacao: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6M19 8v6M16 11h6"/></svg>',
+    hora: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+    diamante: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M10 3l-2 6 4 12 4-12-2-6"/></svg>'
+  };
+
+  // As regras vêm da API (campanha.config.js): mudar um valor lá muda a tela.
   function desenharRegras(r) {
     const caixa = $('regras');
     caixa.replaceChildren();
     if (!r) return;
+    const bloco = fmtNum.format(r.DIAMANTES_POR_BLOCO);
     [
-      [`1h de live`, r.PONTOS_POR_HORA],
-      [`${fmtNum.format(r.DIAMANTES_POR_BLOCO)} diamantes`, r.PONTOS_POR_BLOCO],
-      [`Indicação na MIRA`, r.PONTOS_POR_INDICACAO]
-    ].forEach(([oque, vale]) => {
-      const chip = el('div', 'regra');
-      chip.append(el('span', '', oque), el('b', '', '+' + vale), el('span', 'technical', 'PTS'));
-      caixa.append(chip);
+      ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'Cada pessoa indicada que entra na MIRA e faz a primeira live.'],
+      ['hora', r.PONTOS_POR_HORA, 'Cada hora válida', '1 hora completa de live. As lives se somam: duas de 30 min viram 1 hora.'],
+      ['diamante', r.PONTOS_POR_BLOCO, `Cada ${bloco} diamantes`, `Recebidos nas suas lives, em blocos fechados de ${bloco}.`]
+    ].forEach(([icone, vale, titulo, texto]) => {
+      const card = el('div', 'regra');
+      const ic = el('div', 'icone');
+      ic.innerHTML = ICONES[icone];   // desenho fixo daqui, nada vindo de fora
+      const v = el('div', 'vale num', '+' + fmtNum.format(vale));
+      v.append(el('small', '', 'PTS'));
+      card.append(ic, v, el('h3', '', titulo), el('p', '', texto));
+      caixa.append(card);
     });
   }
+
+  function desenharDetalhes(c) {
+    const ul = $('detalhes');
+    ul.replaceChildren();
+    const r = c.regras;
+    const itens = [];
+    if (c.inicio && c.fim) {
+      itens.push(`Vale o que acontecer de ${fmtDiaHora.format(c.inicio)} até ${fmtDiaHora.format(c.fim)} (horário de Brasília). Depois disso o ranking congela.`);
+    }
+    itens.push('Só conta hora completa: 59 minutos somados ainda não valem, 60 valem 1 hora.');
+    if (r) {
+      const bloco = r.DIAMANTES_POR_BLOCO;
+      itens.push(`Diamantes contam em blocos: ${fmtNum.format(bloco - 1)} ainda não vale, ${fmtNum.format(bloco)} vale ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`);
+    }
+    itens.push('Empate: fica na frente quem tem mais diamantes; depois, mais horas de live.');
+    itens.push('O ranking se atualiza sozinho a cada minuto.');
+    itens.forEach(t => ul.append(el('li', '', t)));
+  }
+
+  // ---------- contagem regressiva ----------
+  let campanha = null;
+  function relogio() {
+    if (!campanha || !campanha.inicio || !campanha.fim) return;
+    const agora = Date.now();
+    const antes = agora < campanha.inicio;
+    const acabou = agora > campanha.fim;
+    $('contagem').hidden = acabou;
+    $('encerrada').hidden = !acabou;
+    $('tituloRankingTexto').textContent = acabou ? 'Ranking final' : 'Ranking da campanha';
+    if (acabou) return;
+    const alvo = antes ? campanha.inicio : campanha.fim;
+    $('contagemRotulo').textContent = antes ? 'A caixa abre em' : 'A caixa fecha em';
+    const s = Math.max(0, Math.floor((alvo - agora) / 1000));
+    $('ccD').textContent = dois(Math.floor(s / 86400));
+    $('ccH').textContent = dois(Math.floor(s % 86400 / 3600));
+    $('ccM').textContent = dois(Math.floor(s % 3600 / 60));
+    $('ccS').textContent = dois(s % 60);
+  }
+  setInterval(relogio, 1000);
 
   function desenhar(dados) {
     const c = dados.campanha || {};
     if (c.inicio && c.fim) {
-      const p = $('periodo');
-      p.replaceChildren(el('span', 'technical', 'Missão'),
-        el('span', '', `${fmtData.format(c.inicio)} → ${fmtData.format(c.fim)}`));
+      campanha = { inicio: c.inicio, fim: c.fim };
+      $('periodo').replaceChildren(
+        el('span', '', fmtDia.format(c.inicio)), el('span', 'seta', '→'), el('span', '', fmtDia.format(c.fim)),
+        el('span', 'fuso', 'horário de Brasília'));
+      relogio();
     }
     desenharRegras(c.regras);
+    desenharDetalhes(c);
+
     const ranking = dados.ranking || [];
     desenharPodio(ranking.slice(0, 3));
     desenharLista(ranking.slice(3));
     $('vazio').hidden = ranking.length > 0;
+
+    const noAr = ranking.filter(s => s.aoVivo).length;
+    $('aoVivoAgora').hidden = noAr === 0;
+    $('aoVivoTexto').textContent = noAr === 1 ? '1 sniper ao vivo agora' : `${noAr} snipers ao vivo agora`;
+
     const quando = dados.atualizadoEm ? fmtHora.format(dados.atualizadoEm) : null;
     $('atualizado').textContent = quando ? 'Atualizado em ' + quando : 'Aguardando a primeira atualização';
-    $('atualizadoTopo').textContent = quando ? 'Atualizado ' + quando : '';
+    $('atualizadoTopo').textContent = quando ? 'Atualizado em ' + quando : '';
   }
 
   let temDados = false;
@@ -434,6 +903,61 @@
   carregar();
   setInterval(carregar, 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
+
+  // ---------- menu: marca a seção que está na tela ----------
+  (function () {
+    const links = [...document.querySelectorAll('.menu a')];
+    if (!('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(entradas => {
+      entradas.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(a => a.classList.toggle('ativo', a.dataset.secao === e.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['inicio', 'ranking', 'como-funciona', 'premio'].forEach(id => obs.observe($(id)));
+  })();
+
+  // ---------- neve ----------
+  // Poucos flocos e parada com "reduzir movimento". O requestAnimationFrame já
+  // dorme sozinho com a aba em segundo plano.
+  (function () {
+    const tela = $('neve');
+    const ctx = tela.getContext && tela.getContext('2d');
+    if (!ctx) return;
+    const calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, flocos = [];
+    const novo = () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: .6 + Math.random() * 2.1, v: .25 + Math.random() * .8,
+      d: Math.random() * Math.PI * 2, a: .25 + Math.random() * .55
+    });
+    function medir() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = innerWidth; h = innerHeight;
+      tela.width = w * dpr; tela.height = h * dpr;
+      tela.style.width = w + 'px'; tela.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const quantos = Math.round(Math.min(110, w * h / 15000));
+      while (flocos.length < quantos) flocos.push(novo());
+      flocos.length = quantos;
+    }
+    function quadro() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      for (const f of flocos) {
+        if (!calma) {
+          f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .35;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        }
+        ctx.globalAlpha = f.a;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!calma) requestAnimationFrame(quadro);
+    }
+    addEventListener('resize', () => { medir(); if (calma) quadro(); });
+    medir();
+    quadro();
+  })();
 </script>
 </body>
 </html>

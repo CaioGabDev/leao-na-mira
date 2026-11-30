@@ -1,5 +1,5 @@
 // ============================================================================
-// CAMPANHA "TEM LEÃO NA MIRA! 🎯"
+// CAMPANHA DE NATAL MIRA — CAIXA SURPRESA 🎁
 // ----------------------------------------------------------------------------
 // Tudo o que muda de uma edição da campanha pra outra mora aqui: os valores da
 // pontuação, o período e quem são os snipers. A conta em si está no
@@ -14,18 +14,18 @@
 // ============================================================================
 
 const regras = Object.freeze({
-  PONTOS_POR_HORA: 10,         // cada 1h completa de live
+  PONTOS_POR_HORA: 500,        // cada 1h completa de live
   DIAMANTES_POR_BLOCO: 500,    // fração abaixo disso não conta
-  PONTOS_POR_BLOCO: 30,
-  PONTOS_POR_INDICACAO: 20     // indicado que entrou na MIRA e fez a 1ª live
+  PONTOS_POR_BLOCO: 300,
+  PONTOS_POR_INDICACAO: 700    // indicado que entrou na MIRA e fez a 1ª live
 });
 
 // Fuso de Brasília escrito na data: sem ele, "meia-noite" seria a meia-noite
 // de onde o servidor estiver rodando.
 const PADRAO = {
-  nome: 'TEM LEÃO NA MIRA! 🎯',
-  inicio: '2026-11-01T00:00:00-03:00',
-  fim: '2026-11-30T23:59:59-03:00',
+  nome: 'CAMPANHA DE NATAL MIRA 🎁',
+  inicio: '2026-12-01T00:00:00-03:00',
+  fim: '2026-12-21T23:59:59-03:00',
   snipers: [
     // '@fulano',
   ],

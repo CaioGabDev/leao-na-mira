@@ -21,6 +21,10 @@ const raiz = arquivo => path.join(__dirname, '..', arquivo);
 const correcoes = require(raiz('correcoes.js'));
 const periodo = require(raiz('periodo.js'));
 const criarCampanha = require(raiz('campanha.js'));
+// os pontos saem da regra da campanha: mudar o valor lá não quebra o teste
+const { regras } = require(raiz('campanha.config.js'));
+const BLOCO = regras.PONTOS_POR_BLOCO;   // 500 diamantes
+const HORA = regras.PONTOS_POR_HORA;
 
 const MIN = 60 * 1000;
 const AGORA = Date.now();
@@ -56,36 +60,36 @@ beforeEach(() => {
   correcoes.listar().forEach(c => correcoes.remover(c.id));
 });
 
-test('o caso real: 300 corrigidos pra 500 fecham o bloco e dão 30 pontos', () => {
+test('o caso real: 300 corrigidos pra 500 fecham o bloco e dão os pontos de um bloco', () => {
   const { campanha } = campanhaCom();
   assert.equal(linhaDe(campanha, 'ana').total, 0);
 
   const r = campanha.corrigir({ arroba: 'ana', diamantes: 500, motivo: 'combo no fim da live' }, 'chefe');
   assert.equal(r.erro, undefined);
   assert.equal(r.linha.diamantes, 500);
-  assert.equal(r.linha.total, 30);
-  assert.equal(linhaDe(campanha, 'ana').total, 30);
+  assert.equal(r.linha.total, BLOCO);
+  assert.equal(linhaDe(campanha, 'ana').total, BLOCO);
 });
 
-test('minutos: 55 corrigidos pra 60 fecham a hora e dão 10 pontos', () => {
+test('minutos: 55 corrigidos pra 60 fecham a hora e dão os pontos de uma hora', () => {
   const { campanha } = campanhaCom();
   const { linha } = campanha.corrigir({ arroba: 'ana', minutos: 60, motivo: 'live perdida' }, 'chefe');
   assert.equal(linha.segundos, 3600);
-  assert.equal(linha.total, 10);
+  assert.equal(linha.total, HORA);
 });
 
 test('diamantes e minutos juntos somam as duas partes', () => {
   const { campanha } = campanhaCom();
   const { linha } = campanha.corrigir({ arroba: 'ana', diamantes: 1000, minutos: 120, motivo: 'live perdida' }, 'chefe');
-  assert.equal(linha.total, 60 + 20);
+  assert.equal(linha.total, 2 * BLOCO + 2 * HORA);
 });
 
 test('corrigir pra baixo também vale', () => {
   const { campanha } = campanhaCom({ ana: [{ ...LIVE_DA_ANA, totalDiamonds: 1000 }] });
-  assert.equal(linhaDe(campanha, 'ana').total, 60);
+  assert.equal(linhaDe(campanha, 'ana').total, 2 * BLOCO);
   const { linha } = campanha.corrigir({ arroba: 'ana', diamantes: 500, motivo: 'contou em dobro' }, 'chefe');
   assert.equal(linha.diamantes, 500);
-  assert.equal(linha.total, 30);
+  assert.equal(linha.total, BLOCO);
 });
 
 test('as lives seguintes continuam somando por cima da correção', () => {
@@ -93,8 +97,8 @@ test('as lives seguintes continuam somando por cima da correção', () => {
   campanha.corrigir({ arroba: 'ana', diamantes: 500, motivo: 'combo no fim da live' }, 'chefe');
   sessoes.ana.push({ startedAt: AGORA - 60 * MIN, endedAt: AGORA - 30 * MIN, totalDiamonds: 500 });
   assert.equal(numerosDe(campanha, 'ana').noPeriodo.diamantes, 1000);
-  // 1000 diamantes dão 60, e 55 + 30 min fecham 1h, que dá 10
-  assert.equal(linhaDe(campanha, 'ana').total, 70);
+  // 1000 diamantes são 2 blocos, e 55 + 30 min fecham 1h
+  assert.equal(linhaDe(campanha, 'ana').total, 2 * BLOCO + HORA);
 });
 
 test('corrigir de novo parte do número já corrigido', () => {
@@ -165,7 +169,7 @@ test('o painel mostra os números corrigidos e a pontuação', () => {
   const numeros = numerosDe(campanha, 'ana');
   assert.deepEqual(numeros.noPeriodo, { segundos: 3600, diamantes: 500, lives: 1 });
   assert.deepEqual(numeros.tudo, numeros.noPeriodo);
-  assert.equal(numeros.pontos, 40);
+  assert.equal(numeros.pontos, BLOCO + HORA);
 });
 
 test('o desempate usa o número corrigido', () => {

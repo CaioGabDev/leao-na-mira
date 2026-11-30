@@ -107,3 +107,24 @@ test('desempate: mais diamantes, depois mais horas', () => {
   assert.deepEqual(r.map(l => l.arroba), ['d', 'b', 'c', 'a']);
   assert.deepEqual(r.map(l => l.posicao), [1, 2, 3, 4]);
 });
+
+// A regra que foi anunciada pros snipers. Se mudar, foi de propósito: mude aqui também.
+test('Campanha de Natal: 700 por indicação, 500 por hora, 300 a cada 500 diamantes', () => {
+  delete require.cache[require.resolve(path.join(__dirname, '..', 'campanha.config.js'))];
+  const salvo = { inicio: process.env.MIRA_INICIO, fim: process.env.MIRA_FIM };
+  delete process.env.MIRA_INICIO; delete process.env.MIRA_FIM;
+  try {
+    const config = require(path.join(__dirname, '..', 'campanha.config.js'));
+    assert.deepEqual({ ...config.regras }, {
+      PONTOS_POR_HORA: 500, DIAMANTES_POR_BLOCO: 500, PONTOS_POR_BLOCO: 300, PONTOS_POR_INDICACAO: 700
+    });
+    assert.equal(config.inicio, Date.parse('2026-12-01T00:00:00-03:00'));
+    assert.equal(config.fim, Date.parse('2026-12-21T23:59:59-03:00'));
+    // 2h10 de live, 1.499 diamantes e 1 indicação
+    const r = calcularPontuacao({ segundosDeLive: 2 * 3600 + 600, diamantes: 1499, indicacoes: 1 }, config.regras);
+    assert.equal(r.total, 2 * 500 + 2 * 300 + 700);
+  } finally {
+    if (salvo.inicio !== undefined) process.env.MIRA_INICIO = salvo.inicio;
+    if (salvo.fim !== undefined) process.env.MIRA_FIM = salvo.fim;
+  }
+});
