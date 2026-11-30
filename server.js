@@ -215,7 +215,9 @@ const PUBLICO = new Set([
   '/', '/mira.html', '/api/mira/ranking',
   '/login.html', '/api/login',
   // o logo aparece no ranking e no login, que o visitante abre sem conta
-  '/assets/mira-logo.png'
+  '/assets/mira-logo.png',
+  // a arte do topo da página pública (computador e celular)
+  '/assets/natal-hero.jpg', '/assets/natal-hero-celular.jpg'
 ]);
 
 app.use((req, res, next) => {

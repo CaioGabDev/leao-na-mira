@@ -75,14 +75,14 @@
     border-bottom: 1px solid rgba(255,45,68,.22);
     backdrop-filter: blur(8px);
   }
-  .brand { display: flex; flex-direction: column; align-items: center; width: 92px; text-decoration: none; flex: none; }
-  .brand img { width: 100%; height: 42px; object-fit: contain; }
+  .brand { display: flex; flex-direction: column; align-items: center; width: 124px; text-decoration: none; flex: none; }
+  .brand img { width: 100%; height: 50px; object-fit: contain; }
   .brand span { font-size: 7px; letter-spacing: .65em; padding-left: .65em; margin-top: -2px; color: var(--gray); }
-  .menu { display: flex; align-items: center; gap: 4px; }
+  .menu { display: flex; align-items: center; gap: 18px; }
   .menu a {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 14px; border-radius: 999px; text-decoration: none;
-    font-size: 14px; font-weight: 500; color: #d7cfd2;
+    padding: 10px 20px; border-radius: 999px; text-decoration: none;
+    font-size: 16px; font-weight: 500; color: #d7cfd2;
     border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s;
   }
   .menu a:hover { color: var(--white); border-color: rgba(255,45,68,.35); }
@@ -95,117 +95,75 @@
   .menu svg { flex: none; }
   .entrar {
     display: inline-flex; align-items: center; gap: 8px; flex: none;
-    padding: 9px 18px; border-radius: 999px; text-decoration: none;
-    font-size: 14px; font-weight: 600;
+    padding: 10px 22px; border-radius: 999px; text-decoration: none;
+    font-size: 16px; font-weight: 600;
     border: 1px solid rgba(255,45,68,.75); box-shadow: 0 0 14px rgba(255,45,68,.2) inset;
     transition: background .2s, box-shadow .2s;
   }
   .entrar:hover { background: rgba(227,38,54,.16); box-shadow: 0 0 18px rgba(255,45,68,.35); }
 
-  /* ---------- hero ---------- */
-  .hero {
-    max-width: 1180px; margin: 0 auto; padding: 48px max(16px, 5%) 40px;
-    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 32px;
-  }
-  .selo-topo {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 7px 14px 7px 10px; border-radius: 999px;
-    background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35);
-    color: var(--gold); font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
-  }
-  .titulo { margin: 18px 0 6px; line-height: .86; text-transform: uppercase; }
-  .titulo .pre, .titulo .mira {
-    display: block; font-family: var(--cond); font-style: italic; font-weight: 800; letter-spacing: .04em;
-    background: linear-gradient(180deg, #ffffff 0%, #d8dce2 48%, #8b9099 52%, #eef0f3 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .titulo .pre { font-size: clamp(26px, 4.4vw, 44px); padding-left: .2em; }
-  .titulo .natal {
-    display: block; font-family: var(--cond); font-style: italic; font-weight: 900;
-    font-size: clamp(84px, 15vw, 168px); letter-spacing: -.01em; padding-right: .08em;
-    background: linear-gradient(180deg, #ff6b7a 0%, #ff2d44 38%, #c4071d 62%, #7a0412 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 22px rgba(255,45,68,.45)) drop-shadow(0 4px 0 rgba(0,0,0,.55));
-  }
-  .titulo .mira {
-    display: flex; align-items: center; gap: 14px;
-    font-size: clamp(34px, 5.6vw, 58px); margin-top: 4px; letter-spacing: .12em;
-  }
-  .titulo .mira::before, .titulo .mira::after {
-    content: ""; height: 2px; width: clamp(28px, 6vw, 70px);
-    background: linear-gradient(90deg, transparent, rgba(255,45,68,.9));
-  }
-  .titulo .mira::after { background: linear-gradient(90deg, rgba(255,45,68,.9), transparent); }
-  .chamada { max-width: 520px; margin: 18px 0 0; color: #d5cbcf; font-size: 17px; line-height: 1.55; }
-  .chamada b { color: var(--gold); font-weight: 600; }
+  /* ---------- topo: a arte da campanha ----------
+     A arte é a imagem de referência, sem a faixa do menu (o menu de verdade
+     fica no lugar). O botão e o pódio desenhados nela ganham um link invisível
+     exatamente em cima: as posições são em % da imagem, então acompanham
+     qualquer largura de tela. Medidas na arte de 1600x810:
+       botão  x 563..1041, y 693..777     pódio  x 1100..1580, y 145..670 */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .arte { position: relative; max-width: 1920px; margin: 0 auto; line-height: 0; }
+  .arte img { display: block; width: 100%; height: auto; }
+  .ponto { position: absolute; display: block; transition: box-shadow .2s, background .2s; }
+  .ponto-cta { left: 35.19%; top: 85.56%; width: 29.88%; height: 10.37%; border-radius: 999px; }
+  .ponto-cta:hover, .ponto-cta:focus-visible { background: rgba(255,45,68,.08); box-shadow: 0 0 36px rgba(255,45,68,.6), 0 0 0 2px rgba(255,45,68,.35); }
+  .ponto-ranking { left: 68.75%; top: 17.9%; width: 30%; height: 64.8%; border-radius: 20px; }
+  .ponto-ranking:hover { background: rgba(255,45,68,.04); }
 
+  /* ---------- faixa da contagem ---------- */
+  .contagem-faixa {
+    max-width: 1060px; margin: 0 auto; padding: 30px max(16px, 5%) 4px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  }
+  .status {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--cond); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
+    font-size: clamp(28px, 4.2vw, 42px); line-height: 1;
+  }
+  .status .marca { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px rgba(242,194,91,.8); }
+  .status.durante .marca { background: var(--red-bright); box-shadow: 0 0 12px rgba(255,45,68,.8); animation: pisca 1.6s ease-in-out infinite; }
+  .status.depois .marca { display: none; }
+  .status.depois { color: var(--gold); }
+  .status-sub { margin: 0; max-width: 600px; color: #d5cbcf; font-size: 16px; line-height: 1.55; }
+  .status-sub b { color: var(--gold); font-weight: 600; }
   .periodo {
-    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 20px;
-    font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .06em; text-transform: uppercase;
+    display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px;
+    font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .06em; text-transform: uppercase;
   }
   .periodo .seta { color: var(--red-bright); }
-  .periodo .fuso { font-family: Inter, sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--dim); }
-
-  .contagem { margin-top: 18px; }
-  .contagem-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gray); }
-  .contagem-caixas { display: flex; gap: 8px; margin-top: 8px; }
+  .periodo .fuso { font-family: Inter, sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--dim); }
+  .contagem { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .contagem-rotulo { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
+  .contagem-caixas { display: flex; gap: 10px; }
   .cc {
-    min-width: 66px; padding: 8px 10px 7px; text-align: center; border-radius: 10px;
+    min-width: 84px; padding: 10px 12px 9px; text-align: center; border-radius: 12px;
     background: var(--card); border: 1px solid var(--borda);
+    box-shadow: 0 0 22px rgba(227,38,54,.12) inset;
   }
-  .cc b { display: block; font-family: var(--cond); font-weight: 700; font-size: 30px; line-height: 1; }
-  .cc span { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-  .encerrada {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 14px; border-radius: 10px;
-    background: rgba(242,194,91,.08); border: 1px solid rgba(242,194,91,.35); color: var(--gold); font-weight: 600;
-  }
-
-  .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-  .cta {
-    display: inline-flex; align-items: center; gap: 14px;
-    padding: 15px 22px 15px 28px; border-radius: 999px; text-decoration: none;
-    font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .05em; text-transform: uppercase;
-    background: linear-gradient(180deg, #3a0910, #16070a);
-    border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 28px rgba(255,45,68,.45), inset 0 0 18px rgba(255,45,68,.25);
-    transition: transform .15s, box-shadow .2s;
-  }
-  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(255,45,68,.18), 0 0 38px rgba(255,45,68,.6), inset 0 0 18px rgba(255,45,68,.3); }
-  .cta svg { color: var(--red-bright); }
-  .cta-2 {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 15px 22px; border-radius: 999px; text-decoration: none;
-    font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .05em; text-transform: uppercase;
-    color: #e6dde0; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03);
-    transition: border-color .2s, color .2s;
-  }
-  .cta-2:hover { border-color: rgba(242,194,91,.6); color: var(--gold); }
-
-  /* ---------- a caixa ---------- */
-  .caixa-palco { position: relative; display: flex; justify-content: center; }
-  .caixa { width: min(100%, 470px); height: auto; overflow: visible; }
-  .caixa .flutua { animation: flutua 5s ease-in-out infinite; }
-  .caixa .tampa { transform-origin: 80px 196px; animation: espia 5s ease-in-out infinite; }
-  .caixa .fresta { animation: fresta 5s ease-in-out infinite; }
-  .caixa .orbita { stroke-dasharray: 120 60 30 60; animation: orbita 9s linear infinite; }
-  .caixa .orbita-2 { stroke-dasharray: 60 140; animation: orbita 6s linear infinite reverse; }
-  .caixa .brilho { animation: brilho 2.6s ease-in-out infinite; }
-  .caixa .brilho:nth-of-type(2n) { animation-delay: -1.3s; }
-  @keyframes flutua { 50% { transform: translateY(-10px); } }
-  @keyframes espia { 0%, 55%, 100% { transform: rotate(0); } 70%, 82% { transform: rotate(-7deg) translateY(-6px); } }
-  @keyframes fresta { 0%, 55%, 100% { opacity: .15; } 70%, 82% { opacity: 1; } }
-  @keyframes orbita { to { stroke-dashoffset: -540; } }
-  @keyframes brilho { 50% { opacity: .2; transform: scale(.6); } }
-  .caixa .brilho { transform-box: fill-box; transform-origin: center; }
-  @media (prefers-reduced-motion: reduce) {
-    .caixa .flutua, .caixa .tampa, .caixa .fresta, .caixa .orbita, .caixa .orbita-2, .caixa .brilho { animation: none; }
-  }
+  .cc b { display: block; font-family: var(--cond); font-weight: 700; font-size: 40px; line-height: 1; }
+  .cc span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
   .ao-vivo-agora {
-    position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%);
     display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
     padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: rgba(10,6,8,.85); border: 1px solid rgba(255,45,68,.45);
   }
+  /* no celular a arte é cortada sem o botão desenhado: o botão vira de verdade */
+  .cta {
+    display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 6px;
+    padding: 15px 26px; border-radius: 999px; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: 21px; letter-spacing: .05em; text-transform: uppercase;
+    background: linear-gradient(180deg, #3a0910, #16070a);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 28px rgba(255,45,68,.45), inset 0 0 18px rgba(255,45,68,.25);
+  }
+  .cta svg { color: var(--red-bright); }
 
   /* ---------- seções ---------- */
   main { max-width: 1060px; margin: 0 auto; padding: 0 max(16px, 5%) 40px; }
@@ -365,35 +323,32 @@
   .rodape .aviso { color: var(--red-bright); }
 
   /* ---------- telas médias ---------- */
-  @media (max-width: 960px) {
+  @media (max-width: 1000px) {
+    .menu { gap: 4px; }
     .menu a span { display: none; }
-    .menu a { padding: 9px 11px; }
-    .hero { grid-template-columns: 1fr; padding-top: 32px; text-align: center; }
-    .hero-texto { display: flex; flex-direction: column; align-items: center; }
-    .titulo .pre { padding-left: 0; }
-    .titulo .mira { justify-content: center; }
-    .chamada { margin-left: auto; margin-right: auto; }
-    .periodo, .contagem-caixas, .acoes { justify-content: center; }
-    .caixa { width: min(100%, 400px); }
+    .menu a { padding: 10px 12px; }
   }
 
   /* ---------- celular ---------- */
+  @media (max-width: 760px) {
+    .arte .ponto { display: none; }
+    .cta { display: inline-flex; width: 100%; max-width: 360px; }
+  }
   @media (max-width: 640px) {
     .topo { gap: 8px; }
-    .brand { width: 74px; }
-    .brand img { height: 34px; }
+    .brand { width: 84px; }
+    .brand img { height: 36px; }
     .menu { gap: 0; }
     .menu a { padding: 8px; }
     .entrar { padding: 8px 12px; }
     .entrar span { display: none; }
-    .hero { padding-top: 24px; padding-bottom: 24px; gap: 8px; }
-    .chamada { font-size: 15px; }
-    .cc { min-width: 0; flex: 1; padding: 7px 4px; }
-    .cc b { font-size: 24px; }
-    .contagem-caixas { width: 100%; max-width: 340px; }
-    .acoes { width: 100%; flex-direction: column; align-items: stretch; }
-    .cta, .cta-2 { justify-content: center; font-size: 19px; }
-    .caixa { width: min(100%, 320px); }
+    .contagem-faixa { padding-top: 22px; gap: 10px; }
+    .status .marca { display: none; }
+    .contagem { width: 100%; }
+    .status-sub { font-size: 14px; }
+    .contagem-caixas { width: 100%; max-width: 360px; gap: 8px; }
+    .cc { min-width: 0; flex: 1; padding: 8px 4px 7px; }
+    .cc b { font-size: 30px; }
     .secao { margin-top: 44px; }
     .podio { gap: 6px; }
     .cartao { padding: 14px 6px 12px; border-radius: 12px; margin-bottom: 18px; }
@@ -456,6 +411,15 @@
         <ellipse cx="28" cy="46" rx="3.4" ry="7.5" transform="rotate(-38 28 46)"/>
       </g>
     </symbol>
+    <linearGradient id="frente" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d0142a"/><stop offset=".55" stop-color="#8e0a19"/><stop offset="1" stop-color="#4a0510"/>
+    </linearGradient>
+    <linearGradient id="tampaCor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e01b31"/><stop offset="1" stop-color="#7d0816"/>
+    </linearGradient>
+    <linearGradient id="fita" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9a6514"/><stop offset=".35" stop-color="#f7d27a"/><stop offset=".6" stop-color="#e4ae46"/><stop offset="1" stop-color="#8c5a10"/>
+    </linearGradient>
     <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c25b"/><stop offset="1" stop-color="#9a6514"/>
     </linearGradient>
@@ -477,7 +441,7 @@
   <nav class="menu" aria-label="Seções">
     <a href="#inicio" class="ativo" data-secao="inicio">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
-      <span>Início</span>
+      <span>Home</span>
     </a>
     <a href="#ranking" data-secao="ranking">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
@@ -485,11 +449,11 @@
     </a>
     <a href="#como-funciona" data-secao="como-funciona">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
-      <span>Como funciona</span>
+      <span>Como Funciona</span>
     </a>
     <a href="#premio" data-secao="premio">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
-      <span>Prêmio</span>
+      <span>Prêmios</span>
     </a>
   </nav>
   <a class="entrar" href="/login.html" aria-label="Entrar (área do administrador)">
@@ -498,129 +462,34 @@
   </a>
 </header>
 
-<section class="hero" id="inicio">
-  <div class="hero-texto">
-    <span class="selo-topo">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>
-      Caixa surpresa
-    </span>
-    <h1 class="titulo">
-      <span class="pre">Campanha de</span>
-      <span class="natal">Natal</span>
-      <span class="mira">Mira</span>
-    </h1>
-    <p class="chamada">Faça live no TikTok, junte pontos e dispute a <b>caixa surpresa</b> da MIRA. Valendo um <b>presente surpresa</b>.</p>
-    <div class="periodo" id="periodo" aria-live="polite"></div>
-    <div class="contagem" id="contagem" hidden>
-      <div class="contagem-rotulo" id="contagemRotulo"></div>
-      <div class="contagem-caixas" role="timer" aria-live="off">
-        <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
-        <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
-        <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
-        <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
-      </div>
-    </div>
-    <div class="encerrada" id="encerrada" hidden>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-      Campanha encerrada — ranking final
-    </div>
-    <div class="acoes">
-      <a class="cta" href="#como-funciona">Participe da campanha
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </a>
-      <a class="cta-2" href="#ranking">Ver ranking</a>
+<section class="arte" id="inicio">
+  <h1 class="sr-only">Campanha de Natal MIRA — Caixa Surpresa</h1>
+  <picture>
+    <source media="(max-width: 760px)" srcset="/assets/natal-hero-celular.jpg" width="960" height="685">
+    <img src="/assets/natal-hero.jpg" width="1600" height="810" fetchpriority="high"
+      alt="Campanha de Natal MIRA: Papai Noel sniper, a caixa de presente com o M da MIRA e o pódio do ranking">
+  </picture>
+  <a class="ponto ponto-cta" href="#como-funciona" aria-label="Participe da campanha"></a>
+  <a class="ponto ponto-ranking" href="#ranking" aria-label="Ranking da campanha"></a>
+</section>
+
+<section class="contagem-faixa" aria-label="Situação da campanha">
+  <div class="status" id="status" aria-live="polite"><span class="marca"></span><span id="statusTexto">Carregando…</span></div>
+  <p class="status-sub" id="statusSub"></p>
+  <div class="periodo" id="periodo"></div>
+  <div class="contagem" id="contagem" hidden>
+    <div class="contagem-rotulo" id="contagemRotulo"></div>
+    <div class="contagem-caixas" role="timer" aria-live="off">
+      <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
+      <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
+      <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
+      <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
     </div>
   </div>
-
-  <div class="caixa-palco">
-    <!-- A caixa surpresa: a tampa "espia" de tempos em tempos e deixa vazar a luz -->
-    <svg class="caixa" viewBox="0 0 400 420" role="img" aria-label="Caixa de presente vermelha com laço dourado e o símbolo da MIRA">
-      <defs>
-        <linearGradient id="frente" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#d0142a"/><stop offset=".55" stop-color="#8e0a19"/><stop offset="1" stop-color="#4a0510"/>
-        </linearGradient>
-        <linearGradient id="tampaCor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#e01b31"/><stop offset="1" stop-color="#7d0816"/>
-        </linearGradient>
-        <linearGradient id="fita" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#9a6514"/><stop offset=".35" stop-color="#f7d27a"/><stop offset=".6" stop-color="#e4ae46"/><stop offset="1" stop-color="#8c5a10"/>
-        </linearGradient>
-        <linearGradient id="prata" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ced6"/><stop offset=".52" stop-color="#7d838d"/><stop offset="1" stop-color="#e9ecf0"/>
-        </linearGradient>
-        <radialGradient id="luzDentro" cx=".5" cy="1" r=".9">
-          <stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".85"/><stop offset="1" stop-color="#ff2d44" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="chao" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stop-color="#ff2d44" stop-opacity=".55"/><stop offset="1" stop-color="#ff2d44" stop-opacity="0"/>
-        </radialGradient>
-        <filter id="neon" x="-20%" y="-50%" width="140%" height="200%">
-          <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-
-      <!-- base iluminada -->
-      <ellipse cx="200" cy="378" rx="190" ry="40" fill="url(#chao)"/>
-      <ellipse cx="200" cy="372" rx="150" ry="24" fill="#120a0c" stroke="#ff2d44" stroke-opacity=".8" stroke-width="2.5" filter="url(#neon)"/>
-      <ellipse cx="200" cy="368" rx="120" ry="16" fill="none" stroke="#ff2d44" stroke-opacity=".35"/>
-
-      <!-- órbita: metade de trás -->
-      <g transform="rotate(-10 200 280)">
-        <ellipse cx="200" cy="280" rx="188" ry="52" fill="none" stroke="#ff2d44" stroke-opacity=".35" stroke-width="2"/>
-      </g>
-
-      <g class="flutua">
-        <!-- luz que escapa quando a tampa levanta -->
-        <ellipse class="fresta" cx="200" cy="182" rx="118" ry="34" fill="url(#luzDentro)"/>
-
-        <!-- corpo -->
-        <rect x="92" y="190" width="216" height="160" rx="6" fill="url(#frente)"/>
-        <rect x="92" y="190" width="216" height="160" rx="6" fill="none" stroke="#ff5566" stroke-opacity=".45"/>
-        <path d="M100 210 L140 196 M268 330 L300 318" stroke="#ffffff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
-        <rect x="186" y="190" width="28" height="160" fill="url(#fita)"/>
-
-        <!-- o símbolo da MIRA: mira com o M no centro -->
-        <g transform="translate(200 270)">
-          <circle r="44" fill="#14080b" stroke="#ff2d44" stroke-width="3" filter="url(#neon)"/>
-          <circle r="34" fill="none" stroke="#ff2d44" stroke-opacity=".5" stroke-dasharray="3 5"/>
-          <path d="M0 -56v16M0 40v16M-56 0h16M40 0h16" stroke="#ff2d44" stroke-width="3" stroke-linecap="round"/>
-          <text x="0" y="16" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-style="italic" font-weight="900" font-size="50" fill="url(#prata)">M</text>
-        </g>
-
-        <!-- tampa -->
-        <g class="tampa">
-          <rect x="80" y="152" width="240" height="44" rx="6" fill="url(#tampaCor)"/>
-          <rect x="80" y="152" width="240" height="44" rx="6" fill="none" stroke="#ff6677" stroke-opacity=".5"/>
-          <rect x="184" y="152" width="32" height="44" fill="url(#fita)"/>
-          <!-- neve em cima da tampa -->
-          <path d="M82 158 Q82 146 96 146 L304 146 Q318 146 318 158 Q306 166 296 160 Q286 170 270 162 Q258 172 244 162 Q232 168 222 160 L178 160 Q166 170 154 161 Q140 172 128 162 Q114 170 104 161 Q92 168 82 158 Z" fill="#f4f7fa"/>
-          <path d="M96 146 L304 146" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-          <!-- laço -->
-          <path d="M200 146 C170 104 120 112 136 140 C146 156 180 152 200 146 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1.5"/>
-          <path d="M200 146 C230 104 280 112 264 140 C254 156 220 152 200 146 Z" fill="url(#fita)" stroke="#7a4d0c" stroke-width="1.5"/>
-          <path d="M196 148 L176 176 M204 148 L224 176" stroke="#c98d22" stroke-width="7" stroke-linecap="round"/>
-          <ellipse cx="200" cy="146" rx="13" ry="10" fill="#f2c25b" stroke="#7a4d0c" stroke-width="1.5"/>
-        </g>
-      </g>
-
-      <!-- órbita: metade da frente, por cima da caixa -->
-      <g transform="rotate(-10 200 280)" filter="url(#neon)">
-        <path class="orbita" d="M12 280 A188 52 0 0 0 388 280" fill="none" stroke="#ff2d44" stroke-width="3" stroke-linecap="round"/>
-        <path class="orbita-2" d="M12 280 A188 52 0 0 0 388 280" fill="none" stroke="#ffd0d6" stroke-width="1.5" stroke-linecap="round"/>
-      </g>
-
-      <!-- faíscas -->
-      <g fill="#ffd27a">
-        <circle class="brilho" cx="70" cy="120" r="3"/>
-        <circle class="brilho" cx="336" cy="98" r="2.5"/>
-        <circle class="brilho" cx="352" cy="214" r="2"/>
-        <circle class="brilho" cx="52" cy="236" r="2.2"/>
-        <circle class="brilho" cx="300" cy="60" r="1.8"/>
-        <circle class="brilho" cx="110" cy="70" r="1.6"/>
-      </g>
-    </svg>
-    <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
-  </div>
+  <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
+  <a class="cta" href="#como-funciona">Participe da campanha
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
 </section>
 
 <main>
@@ -636,8 +505,8 @@
     <div class="podio" id="podio" aria-label="Top 3"></div>
 
     <div class="vazio" id="vazio" hidden>
-      <b>A caixa ainda está fechada</b>
-      O ranking aparece aqui assim que as lives da campanha começarem.
+      <b id="vazioTitulo">Esperando a campanha começar</b>
+      <span id="vazioTexto">O ranking aparece aqui assim que as lives da campanha começarem a contar.</span>
     </div>
 
     <div id="blocoLista" hidden>
@@ -679,7 +548,7 @@
       <div>
         <div class="etiqueta">Caixa surpresa</div>
         <h3>Valendo um <span>presente surpresa</span></h3>
-        <p>O que tem dentro da caixa? Surpresa. Faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
+        <p id="premioTexto">A caixa só abre quando a campanha terminar: aí quem ganhou descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
       </div>
     </div>
   </section>
@@ -838,19 +707,61 @@
     itens.forEach(t => ul.append(el('li', '', t)));
   }
 
-  // ---------- contagem regressiva ----------
+  // ---------- fase da campanha e contagem regressiva ----------
+  // A caixa abre no FIM da campanha: é quando quem ganhou descobre o presente.
+  // Antes de começar, a contagem vai até o início; valendo, até a caixa abrir.
+  const negrito = t => el('b', '', t);
+  const FASES = {
+    antes: {
+      status: 'Esperando a campanha começar',
+      sub: () => ['Quando ela começar, cada live passa a contar ponto. A ', negrito('caixa surpresa'), ' só abre no fim, pra quem ganhar descobrir o presente.'],
+      rotulo: 'A campanha começa em',
+      vazio: ['Esperando a campanha começar', 'O ranking aparece aqui assim que as lives da campanha começarem a contar.']
+    },
+    durante: {
+      status: 'Campanha valendo!',
+      sub: () => ['A ', negrito('caixa surpresa'), ' abre quando a campanha terminar: aí quem ganhou descobre o que tem dentro.'],
+      rotulo: 'A caixa abre em',
+      vazio: ['Ninguém pontuou ainda', 'O ranking aparece aqui assim que as primeiras lives da campanha somarem pontos.']
+    },
+    depois: {
+      status: 'A caixa foi aberta! 🎁',
+      sub: () => ['Campanha encerrada. O ranking abaixo é o ', negrito('resultado final'), '.'],
+      rotulo: '',
+      vazio: ['Campanha encerrada', 'Nenhuma live pontuou no período da campanha.']
+    }
+  };
+
   let campanha = null;
+  let faseAtual = null;
+
+  function mudarDeFase(fase) {
+    const anterior = faseAtual;
+    faseAtual = fase;
+    const t = FASES[fase];
+    $('status').className = 'status ' + fase;
+    $('statusTexto').textContent = t.status;
+    $('statusSub').replaceChildren(...t.sub());
+    $('contagemRotulo').textContent = t.rotulo;
+    $('contagem').hidden = fase === 'depois';
+    $('tituloRankingTexto').textContent = fase === 'depois' ? 'Ranking final' : 'Ranking da campanha';
+    $('vazioTitulo').textContent = t.vazio[0];
+    $('vazioTexto').textContent = t.vazio[1];
+    const dia = fmtDia.format(campanha.fim);
+    $('premioTexto').textContent = fase === 'depois'
+      ? 'A caixa foi aberta: quem ganhou já descobriu o presente. Obrigado a todo mundo que fez live na campanha!'
+      : `A caixa só abre quando a campanha terminar, em ${dia}: aí quem ganhou descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.`;
+    // virou a fase com a página aberta: busca o ranking na hora, sem esperar o minuto
+    if (anterior) carregar();
+  }
+
   function relogio() {
-    if (!campanha || !campanha.inicio || !campanha.fim) return;
+    if (!campanha) return;
     const agora = Date.now();
-    const antes = agora < campanha.inicio;
-    const acabou = agora > campanha.fim;
-    $('contagem').hidden = acabou;
-    $('encerrada').hidden = !acabou;
-    $('tituloRankingTexto').textContent = acabou ? 'Ranking final' : 'Ranking da campanha';
-    if (acabou) return;
-    const alvo = antes ? campanha.inicio : campanha.fim;
-    $('contagemRotulo').textContent = antes ? 'A caixa abre em' : 'A caixa fecha em';
+    const fase = agora < campanha.inicio ? 'antes' : agora <= campanha.fim ? 'durante' : 'depois';
+    if (fase !== faseAtual) mudarDeFase(fase);
+    if (fase === 'depois') return;
+    const alvo = fase === 'antes' ? campanha.inicio : campanha.fim;
     const s = Math.max(0, Math.floor((alvo - agora) / 1000));
     $('ccD').textContent = dois(Math.floor(s / 86400));
     $('ccH').textContent = dois(Math.floor(s % 86400 / 3600));
