@@ -165,7 +165,7 @@
     mask-composite: intersect;
   }
 
-  /* o meio: título, caixa, contagem e o botão */
+  /* o meio: título, caixa e a contagem (só antes de começar) */
   .centro {
     position: relative; z-index: 4; width: var(--w); margin: 0 auto;
     display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -191,18 +191,7 @@
   @keyframes flutua { 50% { transform: translateY(-12px); } }
   @keyframes pulsa { 50% { opacity: .45; transform: scale(.92); } }
 
-  .status {
-    display: inline-flex; align-items: center; gap: 10px; margin-top: -6px;
-    padding: 7px 16px; border-radius: 999px;
-    background: rgba(10,6,8,.82); border: 1px solid rgba(242,194,91,.45);
-    font-family: var(--cond); font-weight: 700; font-size: 17px; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--gold);
-  }
-  .status .marca { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px rgba(242,194,91,.9); }
-  .status.durante { color: var(--white); border-color: rgba(255,45,68,.6); }
-  .status.durante .marca { background: var(--red-bright); box-shadow: 0 0 10px rgba(255,45,68,.9); animation: pisca 1.6s ease-in-out infinite; }
-  .status.depois .marca { display: none; }
-  .contagem { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .contagem { margin-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .contagem-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #d3c9cd; text-shadow: 0 1px 6px #000; }
   .contagem-caixas { display: flex; gap: 8px; }
   .cc {
@@ -215,21 +204,6 @@
   .cc b.virou { animation: virou .35s ease-out; }
   @keyframes virou { from { transform: translateY(-5px); opacity: .3; } }
   .cc span { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-  .periodo { margin-top: 2px; font-size: 13px; color: var(--gray); text-shadow: 0 1px 6px #000; }
-  .periodo b { font-family: var(--cond); font-size: 16px; letter-spacing: .06em; color: var(--white); }
-  .periodo .seta { color: var(--red-bright); }
-  .cta {
-    display: inline-flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px;
-    padding: 15px 30px 15px 36px; border-radius: 999px; text-decoration: none;
-    font-family: var(--cond); font-weight: 700; font-size: 24px; letter-spacing: .05em; text-transform: uppercase;
-    background: linear-gradient(180deg, #3a0910, #16070a);
-    border: 2px solid var(--red-bright);
-    box-shadow: 0 0 0 4px rgba(255,45,68,.12), 0 0 30px rgba(255,45,68,.5), inset 0 0 18px rgba(255,45,68,.28);
-    transition: transform .15s, box-shadow .2s;
-  }
-  .cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(255,45,68,.2), 0 0 42px rgba(255,45,68,.7), inset 0 0 18px rgba(255,45,68,.32); }
-  .cta svg { color: var(--red-bright); transition: transform .2s; }
-  .cta:hover svg { transform: translateX(4px); }
 
   /* ---------- o pódio: desenhado aqui, no estilo da arte ----------
      Cilindros de metal escuro com aro de ouro/prata/bronze e neve em cima,
@@ -348,6 +322,18 @@
   .base img {
     position: absolute; z-index: 2; left: 50%; bottom: 14%; transform: translateX(-50%);
     height: 34%; width: auto; filter: drop-shadow(0 0 8px rgba(255,45,68,.8));
+  }
+  /* o aviso de que o top 3 inteiro ganha */
+  .top3 {
+    position: relative; z-index: 1;
+    max-width: 440px; margin: 16px auto 0; padding: 10px 16px; border-radius: 12px; text-align: center;
+    background: rgba(10,6,8,.82); border: 1px solid rgba(242,194,91,.45);
+    box-shadow: 0 0 18px rgba(242,194,91,.12);
+    font-size: 13px; line-height: 1.45; color: #e2d9dc;
+  }
+  .top3 b {
+    display: block; margin-bottom: 2px;
+    font-family: var(--cond); font-weight: 700; font-size: 17px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold);
   }
   .ver-tudo {
     display: flex; width: fit-content; align-items: center; gap: 6px; margin: 14px auto 0;
@@ -541,10 +527,12 @@
   .regra h3 { margin-top: 8px; font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; }
   .regra p { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--gray); }
   .detalhes {
-    list-style: none; margin: 18px 0 0; padding: 18px 20px; display: grid; gap: 10px;
+    margin: 18px 0 0; padding: 18px 20px;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     font-size: 14px; line-height: 1.5; color: #d2c8cc;
   }
+  .detalhes h3 { margin-bottom: 12px; font-family: var(--cond); font-weight: 700; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--white); }
+  .detalhes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .detalhes li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
   .detalhes li::before { content: "✦"; color: var(--red-bright); font-size: 12px; line-height: 1.75; }
 
@@ -581,7 +569,7 @@
   .rodape .aviso { color: var(--red-bright); }
 
   @media (prefers-reduced-motion: reduce) {
-    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .cil .reflexo::before, .neblina, .luzes i, .live-dot, .status .marca, .cc b.virou { animation: none !important; }
+    .caixa::before, .caixa .flutua, .gira, .premio-caixa img, .cil .reflexo::before, .neblina, .luzes i, .live-dot, .cc b.virou { animation: none !important; }
   }
 
   /* ---------- telas médias: o palco empilha ---------- */
@@ -616,12 +604,10 @@
     .presentes { width: 150px; opacity: .7; }
     .pinheiro { height: 560px; opacity: .6; }
     .arbusto { width: 220px; } .arbusto.a2 { display: none; } .arbusto.a3 { right: 18%; }
-    .status { font-size: 14px; padding: 6px 12px; }
     .contagem-caixas { width: 100%; max-width: 360px; gap: 6px; }
     .contagem { width: 100%; }
     .cc { min-width: 0; flex: 1; padding: 8px 4px 7px; }
     .cc b { font-size: 30px; }
-    .cta { width: 100%; max-width: 360px; font-size: 20px; padding: 14px 18px; }
     .podio3d { --alto: 128px; --e: 10px; }
     .colunas { padding: 0 2%; }
     .ph-foto { width: 46px; height: 46px; }
@@ -651,7 +637,7 @@
      lado e uma tampava a outra. Aqui entra a arte vertical, que já tem tudo no
      lugar (título em cima, Noel à esquerda, caixa à direita), e embaixo dela,
      cada um no seu espaço: o pódio com os snipers de verdade em cima do chão
-     de neve da arte, a contagem e o botão. */
+     de neve da arte e a contagem (só antes de começar). */
   .arte-cel, .chao-cel { display: none; }
   @media (max-width: 760px) {
     .noel, .titulo, .caixa, .galho, .pinheiro, .arbusto, .presentes, .luzes, .neblina { display: none; }
@@ -674,9 +660,7 @@
       mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%);
     }
     .ao-vivo-agora { position: relative; z-index: 1; margin-top: -26px; }
-    .status { order: 3; margin-top: 18px; }
-    .contagem { order: 4; }
-    .cta { order: 5; }
+    .contagem { order: 3; margin-top: 22px; }
   }
 </style>
 </head>
@@ -749,25 +733,20 @@
         <div class="flutua"><img src="/assets/natal-caixa.webp" alt="A caixa surpresa da MIRA" width="1000" height="682"></div>
       </div>
 
-      <div class="status" id="status" aria-live="polite"><span class="marca"></span><span id="statusTexto">Carregando…</span></div>
+      <!-- só aparece antes da campanha começar; depois a Home fica só com a arte e o ranking -->
       <div class="contagem" id="contagem" hidden>
-        <div class="contagem-rotulo" id="contagemRotulo"></div>
+        <div class="contagem-rotulo">A campanha começa em</div>
         <div class="contagem-caixas" role="timer" aria-live="off">
           <div class="cc"><b class="num" id="ccD">00</b><span>dias</span></div>
           <div class="cc"><b class="num" id="ccH">00</b><span>horas</span></div>
           <div class="cc"><b class="num" id="ccM">00</b><span>min</span></div>
           <div class="cc"><b class="num" id="ccS">00</b><span>seg</span></div>
         </div>
-        <div class="periodo" id="periodo"></div>
       </div>
-      <a class="cta" href="#como-funciona">Participe da campanha
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </a>
     </div>
 
-    <div class="podio-palco camada" data-prof="-8" aria-label="Top 3 da campanha">
+    <div class="podio-palco camada" data-prof="-8" aria-label="Ranking: os três primeiros">
       <a class="rank-cab" href="#ranking">
-        <span class="kicker">Top 3 da campanha</span>
         <b class="cromado" id="tituloRankingTexto">Ranking</b>
       </a>
 
@@ -808,6 +787,7 @@
         <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="720" height="200">
       </picture>
       <div class="ao-vivo-agora" id="aoVivoAgora" hidden><span class="live-dot"></span><span id="aoVivoTexto"></span></div>
+      <p class="top3"><b>Não é só o primeiro lugar que tem motivos para comemorar!</b> Os três snipers mais bem colocados garantem uma premiação especial!</p>
       <a class="ver-tudo" href="#ranking">Ver classificação completa
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
@@ -836,7 +816,7 @@
       <b id="vazioTitulo">Esperando a campanha começar</b>
       <span id="vazioTexto">O ranking aparece aqui assim que as lives da campanha começarem a contar.</span>
     </div>
-    <p class="faixa-sub" style="margin:14px 0 0">Desempate: mais diamantes; depois, mais horas de live.</p>
+    <p class="faixa-sub" style="margin:14px 0 0">Em caso de empate, ganha quem tiver mais diamantes acumulados. Persistindo o empate, quem tiver mais horas válidas de live.</p>
   </section>
 
   <section class="secao revela" id="como-funciona" aria-labelledby="tituloComo">
@@ -845,7 +825,10 @@
       <h2 class="cromado" id="tituloComo">Como funciona</h2>
     </div>
     <div class="regras" id="regras" aria-label="Como pontuar"></div>
-    <ul class="detalhes" id="detalhes"></ul>
+    <div class="detalhes">
+      <h3>Regras da campanha</h3>
+      <ul id="detalhes"></ul>
+    </div>
   </section>
 
   <section class="secao revela" id="premio" aria-labelledby="tituloPremio">
@@ -858,7 +841,7 @@
       <div>
         <div class="etiqueta">Caixa surpresa</div>
         <h3>Valendo um <span>presente surpresa</span></h3>
-        <p id="premioTexto">A caixa só abre quando a campanha terminar: aí quem ganhou descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
+        <p id="premioTexto">Não é só o primeiro lugar que ganha: os três snipers mais bem colocados levam uma premiação especial. A caixa só abre quando a campanha terminar, e aí o top 3 descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
       </div>
     </div>
   </section>
@@ -884,7 +867,6 @@
   // As datas da campanha são de Brasília: quem abre de outro fuso vê o mesmo dia.
   const FUSO = 'America/Sao_Paulo';
   const fmtDia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: FUSO });
-  const fmtDiaHora = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: FUSO });
   const fmtHora = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const fmtNum = new Intl.NumberFormat('pt-BR');
   const dois = n => String(n).padStart(2, '0');
@@ -982,9 +964,9 @@
     if (!r) return;
     const bloco = fmtNum.format(r.DIAMANTES_POR_BLOCO);
     [
-      ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'Cada pessoa indicada que entra na MIRA e faz a primeira live.'],
-      ['hora', r.PONTOS_POR_HORA, 'Cada hora válida', '1 hora completa de live. As lives se somam: duas de 30 min viram 1 hora.'],
-      ['diamante', r.PONTOS_POR_BLOCO, `Cada ${bloco} diamantes`, `Recebidos nas suas lives, em blocos fechados de ${bloco}.`]
+      ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'Cada novo criador indicado que entrar oficialmente para a MIRA e realizar sua primeira live.'],
+      ['hora', r.PONTOS_POR_HORA, 'Cada hora válida', `Cada 60 minutos acumulados de live valem ${fmtNum.format(r.PONTOS_POR_HORA)} pontos. Lives de diferentes durações são somadas até completar uma hora.`],
+      ['diamante', r.PONTOS_POR_BLOCO, `Cada ${bloco} diamantes`, `A cada ${bloco} diamantes recebidos durante suas lives, você ganha ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`]
     ].forEach(([icone, vale, titulo, texto]) => {
       const card = el('div', 'regra');
       const ic = el('div', 'icone');
@@ -996,43 +978,38 @@
     });
   }
 
+  // "01/12, às 00h" / "21/12, às 23h59" (sempre no horário de Brasília)
+  const fmtHM = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: FUSO });
+  function diaAsHora(t) {
+    const [h, m] = fmtHM.format(t).split(':');
+    return `${fmtDia.format(t)}, às ${h}h${m === '00' ? '' : m}`;
+  }
+
   function desenharDetalhes(c) {
     const ul = $('detalhes');
     ul.replaceChildren();
     const r = c.regras;
     const itens = [];
     if (c.inicio && c.fim) {
-      itens.push(`Vale o que acontecer de ${fmtDiaHora.format(c.inicio)} até ${fmtDiaHora.format(c.fim)} (horário de Brasília). Depois disso o ranking congela e a caixa abre.`);
+      itens.push(`Serão contabilizados os resultados de ${diaAsHora(c.inicio)}, até ${diaAsHora(c.fim)}, no horário de Brasília;`);
     }
-    itens.push('Só conta hora completa: 59 minutos somados ainda não valem, 60 valem 1 hora.');
     if (r) {
-      const bloco = r.DIAMANTES_POR_BLOCO;
-      itens.push(`Diamantes contam em blocos: ${fmtNum.format(bloco - 1)} ainda não vale, ${fmtNum.format(bloco)} vale ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`);
+      itens.push(`Só são contabilizadas horas completas. Os minutos de diferentes lives são somados: 59 minutos ainda não geram pontos; ao completar 60 minutos, você recebe ${fmtNum.format(r.PONTOS_POR_HORA)} pontos;`);
+      itens.push(`A pontuação é calculada em blocos completos de ${fmtNum.format(r.DIAMANTES_POR_BLOCO)} diamantes. Cada bloco vale ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos. Diamantes que não completarem um novo bloco não geram pontuação;`);
+      itens.push(`Cada novo criador indicado que entrar oficialmente na MIRA e realizar sua primeira live garante ${fmtNum.format(r.PONTOS_POR_INDICACAO)} pontos;`);
     }
-    itens.push('Empate: fica na frente quem tem mais diamantes; depois, mais horas de live.');
-    itens.push('O ranking se atualiza sozinho a cada minuto.');
+    itens.push('Em caso de empate na pontuação, terá vantagem quem acumular mais diamantes. Persistindo o empate, será considerado o total de horas válidas de live;');
+    itens.push('A classificação é atualizada automaticamente a cada minuto, conforme os dados contabilizados pela campanha.');
     itens.forEach(t => ul.append(el('li', '', t)));
   }
 
   // ---------- fase da campanha e contagem regressiva ----------
-  // A caixa abre no FIM da campanha: é quando quem ganhou descobre o presente.
-  // Antes de começar, a contagem vai até o início; valendo, até a caixa abrir.
+  // A caixa abre no FIM da campanha: é quando o top 3 descobre o presente.
+  // A contagem da Home só existe antes de começar: vai até o início e some.
   const FASES = {
-    antes: {
-      status: 'Esperando a campanha começar',
-      rotulo: 'A campanha começa em',
-      vazio: ['Esperando a campanha começar', 'O ranking aparece aqui assim que as lives da campanha começarem a contar.']
-    },
-    durante: {
-      status: 'Campanha valendo!',
-      rotulo: 'A caixa abre em',
-      vazio: ['Ninguém pontuou ainda', 'O ranking aparece aqui assim que as primeiras lives da campanha somarem pontos.']
-    },
-    depois: {
-      status: 'A caixa foi aberta! 🎁',
-      rotulo: '',
-      vazio: ['Campanha encerrada', 'Nenhuma live pontuou no período da campanha.']
-    }
+    antes: { vazio: ['Esperando a campanha começar', 'O ranking aparece aqui assim que as lives da campanha começarem a contar.'] },
+    durante: { vazio: ['Ninguém pontuou ainda', 'O ranking aparece aqui assim que as primeiras lives da campanha somarem pontos.'] },
+    depois: { vazio: ['Campanha encerrada', 'Nenhuma live pontuou no período da campanha.'] }
   };
 
   let campanha = null;
@@ -1042,17 +1019,15 @@
     const anterior = faseAtual;
     faseAtual = fase;
     const t = FASES[fase];
-    $('status').className = 'status ' + fase;
-    $('statusTexto').textContent = t.status;
-    $('contagemRotulo').textContent = t.rotulo;
-    $('contagem').hidden = fase === 'depois';
+    // a contagem só conta até a campanha começar; depois some
+    $('contagem').hidden = fase !== 'antes';
     $('tituloRankingTexto').textContent = fase === 'depois' ? 'Ranking final' : 'Ranking';
     $('vazioTitulo').textContent = t.vazio[0];
     $('vazioTexto').textContent = t.vazio[1];
     const dia = fmtDia.format(campanha.fim);
     $('premioTexto').textContent = fase === 'depois'
-      ? 'A caixa foi aberta: quem ganhou já descobriu o presente. Obrigado a todo mundo que fez live na campanha!'
-      : `A caixa só abre quando a campanha terminar, em ${dia}: aí quem ganhou descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.`;
+      ? 'A caixa foi aberta: os três snipers mais bem colocados já descobriram seus presentes. Obrigado a todo mundo que fez live na campanha!'
+      : `Não é só o primeiro lugar que ganha: os três snipers mais bem colocados levam uma premiação especial. A caixa só abre quando a campanha terminar, em ${dia}, e aí o top 3 descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.`;
     // virou a fase com a página aberta: busca o ranking na hora, sem esperar o minuto
     if (anterior) carregar();
   }
@@ -1070,9 +1045,8 @@
     const agora = Date.now();
     const fase = agora < campanha.inicio ? 'antes' : agora <= campanha.fim ? 'durante' : 'depois';
     if (fase !== faseAtual) mudarDeFase(fase);
-    if (fase === 'depois') return;
-    const alvo = fase === 'antes' ? campanha.inicio : campanha.fim;
-    const s = Math.max(0, Math.floor((alvo - agora) / 1000));
+    if (fase !== 'antes') return;
+    const s = Math.max(0, Math.floor((campanha.inicio - agora) / 1000));
     mostrar('ccD', dois(Math.floor(s / 86400)));
     mostrar('ccH', dois(Math.floor(s % 86400 / 3600)));
     mostrar('ccM', dois(Math.floor(s % 3600 / 60)));
@@ -1084,9 +1058,6 @@
     const c = dados.campanha || {};
     if (c.inicio && c.fim) {
       campanha = { inicio: c.inicio, fim: c.fim };
-      $('periodo').replaceChildren(
-        el('b', '', fmtDia.format(c.inicio)), ' ', el('span', 'seta', '→'), ' ', el('b', '', fmtDia.format(c.fim)),
-        ' · horário de Brasília');
       relogio();
     }
     desenharRegras(c.regras);
@@ -1169,7 +1140,7 @@
       palco.addEventListener('pointerleave', () => { alvoX = 0; alvoY = 0; pedir(); });
     }
     addEventListener('scroll', () => { rolagem = Math.min(window.scrollY, 1200); pedir(); }, { passive: true });
-    // Empilhado (tablet e celular) o pódio, a contagem e o botão ficam um
+    // Empilhado (tablet e celular) o pódio e a contagem ficam um
     // embaixo do outro: se uma camada andar com a rolagem, ela monta em cima
     // da de baixo. Aí não tem movimento nenhum.
     const empilhado = window.matchMedia ? matchMedia('(max-width: 1180px)') : { matches: false };
