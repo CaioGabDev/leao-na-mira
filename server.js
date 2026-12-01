@@ -486,13 +486,21 @@ server.listen(PORT, () => {
   if (!lista.length) {
     console.warn('AVISO: nenhum sniper na campanha. Adicione pelo /mira-admin.html (ou MIRA_SNIPERS).');
   }
-  lista.forEach(sniper => {
-    try {
-      clientes.iniciar(sniper);
-      console.log(`Motor da live @${sniper} de pé.`);
-    } catch (e) {
-      // um sniper com problema não pode impedir os outros de subir
-      console.error(`Falhei ao subir a live @${sniper}:`, e.message);
-    }
+  // Um por vez, espaçados: todos juntos mandavam dezenas de consultas ao TikTok
+  // no mesmo segundo depois de cada deploy, e o TikTok respondia barrando o IP
+  // do servidor (403 em todas as lives).
+  const ESPACO_NA_SUBIDA_MS = Number(process.env.ESPACO_NA_SUBIDA_MS) || 1000;
+  lista.forEach((sniper, i) => {
+    setTimeout(() => {
+      // saiu da campanha enquanto esperava a vez: não sobe
+      if (!snipers.inclui(sniper)) return;
+      try {
+        clientes.iniciar(sniper);
+        console.log(`Motor da live @${sniper} de pé.`);
+      } catch (e) {
+        // um sniper com problema não pode impedir os outros de subir
+        console.error(`Falhei ao subir a live @${sniper}:`, e.message);
+      }
+    }, i * ESPACO_NA_SUBIDA_MS);
   });
 });

@@ -128,7 +128,7 @@ async function lerApiLive(dono, buscar) {
 // `criarConexao` existe pro teste: o bug do prêmio perdido é sobre ORDEM DE
 // CHEGADA dos eventos, e sem poder mandá-los na ordem que eu quero o teste
 // não testaria o que quebrou. Em produção ninguém passa, e cai no TikTok.
-function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = alerta.enviar }) {
+function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = alerta.avisarAgrupado }) {
   if (!dono) throw new Error('criarLive precisa do @ da live.');
   if (!db) throw new Error('criarLive precisa do db daquele dono.');
   if (typeof emitir !== 'function') throw new Error('criarLive precisa de uma função emitir().');
@@ -157,19 +157,21 @@ function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = al
     problemaDesde = null;
     if (!alertou) return;
     alertou = false;
-    avisar(alerta.textoDaSolucao({ dono, desde, resultado }));
+    // o segundo argumento deixa o alerta.js juntar várias lives numa mensagem só
+    avisar(alerta.textoDaSolucao({ dono, desde, resultado }), { tipo: 'solucao', dono, desde, resultado });
   }
 
   function alertarSeDemorou() {
     if (!problemaDesde || alertou) return;
     if (Date.now() - problemaDesde < ALERTA_APOS_MS) return;
     alertou = true;
-    avisar(alerta.textoDoProblema({
+    const info = {
       dono,
       desde: problemaDesde,
       motivo: ultimaTentativa?.motivo,
       recado: ultimaTentativa?.recado
-    }));
+    };
+    avisar(alerta.textoDoProblema(info), { tipo: 'problema', ...info });
   }
   let tentativasSeguidas = 0;
   let currentConnection = null;
@@ -971,12 +973,20 @@ function criarLive({ dono, db, emitir, criarConexao, buscar = fetch, avisar = al
       return respondeu(vivo, usuario.roomId, 'api-live');
     } catch (err) { anotar('API', err); }
 
-    try {
-      return respondeu(!!(await connection.fetchIsLive()), null, 'lib');
-    } catch (err) {
-      const daLib = motivosDaFalha(err);
-      if (daLib.length) daLib.forEach(m => motivos.push(`Lib: ${m}`));
-      else anotar('Lib', err);
+    // Perfil e API levaram 403: é o TikTok recusando o IP do servidor. A lib
+    // pede as mesmas duas páginas do mesmo www.tiktok.com e leva 403 junto, então
+    // perguntar a ela só dobrava os pedidos recusados (e o bloqueio não respira).
+    const recusouTudo = motivos.length === 2 && motivos.every(m => /respondeu 403\b/.test(m));
+    if (recusouTudo) {
+      motivos.push('Lib: pulada (o TikTok já recusou com 403)');
+    } else {
+      try {
+        return respondeu(!!(await connection.fetchIsLive()), null, 'lib');
+      } catch (err) {
+        const daLib = motivosDaFalha(err);
+        if (daLib.length) daLib.forEach(m => motivos.push(`Lib: ${m}`));
+        else anotar('Lib', err);
+      }
     }
 
     falhasDeChecagem++;

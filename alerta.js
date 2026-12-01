@@ -101,6 +101,107 @@ function textoDaSolucao({ dono, desde, agora = Date.now(), resultado }) {
   ].join('\n');
 }
 
+// ---------- vários de uma vez: uma mensagem só ----------
+// Quando o TikTok barra o servidor, TODAS as lives caem juntas, e um alerta por
+// live virava 31 mensagens iguais no Telegram, escondendo o que importa (que é
+// um problema só). Agora os avisos esperam uma janela curta: se chegaram poucos,
+// saem como sempre, um por live; se chegaram vários, viram um resumo com a
+// lista dos @.
+const TAMANHO_MAXIMO = 4000;   // o Telegram recusa acima de 4096
+
+const listaDeArrobas = donos => donos.map(d => '@' + d).join(', ');
+const minutos = (de, ate) => Math.round((ate - de) / 60000);
+const ehBloqueio403 = itens => itens.every(i => /\b403\b/.test(String(i.recado || '')));
+
+function maisComum(valores) {
+  const conta = new Map();
+  valores.forEach(v => conta.set(v, (conta.get(v) || 0) + 1));
+  return [...conta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+function textoDosProblemas(itens, agora = Date.now()) {
+  const desde = Math.min(...itens.map(i => i.desde));
+  const bloqueio = ehBloqueio403(itens);
+  const guia = GUIAS[maisComum(itens.map(i => i.motivo))] || GUIA_PADRAO;
+  const oQue = bloqueio
+    ? 'O TikTok está recusando as consultas do servidor (erro 403). Não é problema dos streamers: é o mesmo bloqueio pra todo mundo.'
+    : guia.oQue;
+  const passos = bloqueio
+    ? [
+        'Não precisa reconectar um por um nem reiniciar o servidor: o sistema continua tentando sozinho, e cada reinício manda tudo de novo ao TikTok.',
+        'Quando liberar, chega uma mensagem só dizendo quem voltou.',
+        'Passou de 30 min? Mande esta mensagem e o log do Railway pra investigar.'
+      ]
+    : ['Veja no TikTok quais dessas estão ao vivo. As que não estiverem, pode ignorar.', ...guia.passos];
+  return [
+    `⚠️ ${itens.length} lives sem conexão há ${minutos(desde, agora)} min (desde as ${hora(desde)})`,
+    '',
+    'O que aconteceu:',
+    `${oQue} Quem estiver ao vivo agora não está pontuando.`,
+    '',
+    'Lives afetadas:',
+    listaDeArrobas(itens.map(i => i.dono)),
+    '',
+    'Próximos passos:',
+    ...passos.map((p, i) => `${i + 1}. ${p}`),
+    '',
+    `Detalhe técnico: ${String(itens[0].recado || 'sem detalhes').slice(0, 300)}`
+  ].join('\n').slice(0, TAMANHO_MAXIMO);
+}
+
+function textoDasSolucoes(itens, agora = Date.now()) {
+  const desde = Math.min(...itens.map(i => i.desde));
+  const conectaram = itens.filter(i => i.resultado === 'conectou').map(i => i.dono);
+  const offline = itens.filter(i => i.resultado !== 'conectou').map(i => i.dono);
+  const partes = [`✅ ${itens.length} lives saíram do problema`, ''];
+  if (conectaram.length) {
+    partes.push(`Conectaram de novo (${conectaram.length}):`, listaDeArrobas(conectaram),
+      'Se estavam ao vivo durante a falha, esses pontos não foram contados.', '');
+  }
+  if (offline.length) {
+    partes.push(`Confirmado que estão offline (${offline.length}):`, listaDeArrobas(offline),
+      'Se não estavam ao vivo, pode ignorar. Se alguma estava, a live pode ter acabado durante a falha e não ter sido contada.', '');
+  }
+  partes.push(`Falha: das ${hora(desde)} às ${hora(agora)} (${minutos(desde, agora)} min).`,
+    'Guarde esta mensagem caso a campanha decida compensar.');
+  return partes.join('\n').slice(0, TAMANHO_MAXIMO);
+}
+
+// `avisar(texto, info)`: o texto é o de uma live só, e `info` diz do que se
+// trata ({ tipo: 'problema' | 'solucao', dono, desde, motivo, recado, resultado }).
+// Sem `info`, manda direto, sem esperar.
+function criarAgrupador({ mandar = enviar, janelaMs = 60 * 1000, minimo = 3, agendar = setTimeout } = {}) {
+  const fila = { problema: [], solucao: [] };
+  let timer = null;
+
+  function despachar() {
+    timer = null;
+    const agora = Date.now();
+    for (const tipo of ['problema', 'solucao']) {
+      const itens = fila[tipo].splice(0);
+      if (!itens.length) continue;
+      if (itens.length < minimo) {
+        itens.forEach(i => mandar(i.texto));
+      } else {
+        mandar(tipo === 'problema' ? textoDosProblemas(itens, agora) : textoDasSolucoes(itens, agora));
+      }
+    }
+  }
+
+  return function avisar(texto, info) {
+    if (!info || !fila[info.tipo]) return mandar(texto);
+    fila[info.tipo].push({ ...info, texto });
+    if (!timer) {
+      timer = agendar(despachar, janelaMs);
+      // um aviso esperando a vez não pode segurar o processo de pé
+      if (timer && typeof timer.unref === 'function') timer.unref();
+    }
+    return Promise.resolve(true);
+  };
+}
+
+const avisarAgrupado = criarAgrupador();
+
 // Uma linha pra jogar no log da subida.
 function resumo() {
   return configuracao()
@@ -130,4 +231,7 @@ async function enviar(texto, buscar = fetch) {
   }
 }
 
-module.exports = { enviar, resumo, textoDoProblema, textoDaSolucao };
+module.exports = {
+  enviar, resumo, textoDoProblema, textoDaSolucao,
+  textoDosProblemas, textoDasSolucoes, criarAgrupador, avisarAgrupado
+};

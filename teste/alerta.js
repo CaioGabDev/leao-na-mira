@@ -117,3 +117,68 @@ test('rede caiu: não lança e o log não mostra o token', async () => {
   assert.equal(await alerta.enviar('oi', buscar), false);
   assert.doesNotMatch(JSON.stringify(erro.mock.calls.map(c => c.arguments)), /segredo/);
 });
+
+// ---------- vários de uma vez ----------
+// O agendador de mentira guarda a função da janela pra disparar quando eu quiser.
+function agrupadorDeTeste(minimo = 3) {
+  const enviados = [];
+  let disparar = null;
+  const avisar = alerta.criarAgrupador({
+    mandar: async texto => { enviados.push(texto); return true; },
+    minimo,
+    agendar: fn => { disparar = fn; return null; }
+  });
+  return { avisar, enviados, fechar: () => disparar && disparar() };
+}
+
+const problema = (dono, recado = 'Perfil: o TikTok respondeu 403') =>
+  [`texto de @${dono}`, { tipo: 'problema', dono, desde: DESDE, motivo: 'incerto', recado }];
+
+test('agrupado: muitas lives com 403 viram UMA mensagem com a lista dos @', () => {
+  const { avisar, enviados, fechar } = agrupadorDeTeste();
+  ['ana', 'bia', 'caio', 'duda'].forEach(d => avisar(...problema(d)));
+  assert.equal(enviados.length, 0, 'espera a janela fechar');
+  fechar();
+  assert.equal(enviados.length, 1);
+  assert.match(enviados[0], /4 lives sem conexão/);
+  assert.match(enviados[0], /@ana, @bia, @caio, @duda/);
+  assert.match(enviados[0], /erro 403/);
+  assert.match(enviados[0], /Não precisa reconectar um por um/);
+  assert.match(enviados[0], /desde as 01:20/);
+});
+
+test('agrupado: poucas lives saem uma por uma, como antes', () => {
+  const { avisar, enviados, fechar } = agrupadorDeTeste();
+  avisar(...problema('ana'));
+  avisar(...problema('bia'));
+  fechar();
+  assert.deepEqual(enviados, ['texto de @ana', 'texto de @bia']);
+});
+
+test('agrupado: sem ser 403, usa o guia do motivo e manda conferir quem está ao vivo', () => {
+  const { avisar, enviados, fechar } = agrupadorDeTeste();
+  ['ana', 'bia', 'caio'].forEach(d => avisar(...problema(d, 'timeout')));
+  fechar();
+  assert.match(enviados[0], /As consultas ao TikTok falharam/);
+  assert.match(enviados[0], /Veja no TikTok quais dessas estão ao vivo/);
+});
+
+test('agrupado: a volta também vem numa mensagem só, separando conectou de offline', () => {
+  const { avisar, enviados, fechar } = agrupadorDeTeste();
+  const volta = (dono, resultado) => avisar(`volta de @${dono}`, { tipo: 'solucao', dono, desde: DESDE, resultado });
+  volta('ana', 'conectou');
+  volta('bia', 'offline');
+  volta('caio', 'offline');
+  fechar();
+  assert.equal(enviados.length, 1);
+  assert.match(enviados[0], /3 lives saíram do problema/);
+  assert.match(enviados[0], /Conectaram de novo \(1\):\n@ana/);
+  assert.match(enviados[0], /offline \(2\):\n@bia, @caio/);
+  assert.match(enviados[0], /Guarde esta mensagem/);
+});
+
+test('agrupado: aviso sem info (ex.: "servidor ligado") sai na hora', () => {
+  const { avisar, enviados } = agrupadorDeTeste();
+  avisar('✅ ligado');
+  assert.deepEqual(enviados, ['✅ ligado']);
+});

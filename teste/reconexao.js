@@ -43,7 +43,7 @@ function respostaDaApi({ uniqueId, roomId, status }) {
 }
 
 // sem `perfil`, a página cai no firewall, como no bloqueio de verdade
-function montar({ euler, connect, perfil, api, pagina, fetchIsLive, db = dbDeMentira } = {}) {
+function montar({ euler, connect, perfil, api, pagina, respostaDaApi: respostaCrua, fetchIsLive, db = dbDeMentira } = {}) {
   const conta = { checagens: 0, conexoes: 0, perguntasAoEuler: 0, leiturasDePerfil: 0, salas: [], alertas: [] };
   const live = criarLive({
     dono: 'teste',
@@ -51,7 +51,10 @@ function montar({ euler, connect, perfil, api, pagina, fetchIsLive, db = dbDeMen
     emitir: () => {},
     avisar: async texto => { conta.alertas.push(texto); },
     buscar: async url => {
-      if (url.includes('api-live')) return api ? respostaDaApi(api) : paginaDeFirewall;
+      if (url.includes('api-live')) {
+        if (respostaCrua) return respostaCrua;
+        return api ? respostaDaApi(api) : paginaDeFirewall;
+      }
       conta.leiturasDePerfil++;
       if (pagina) return pagina;
       return perfil ? paginaDoPerfil(perfil) : paginaDeFirewall;
@@ -172,6 +175,27 @@ test('página sem o perfil: o motivo mostra o que veio nela', async () => {
   const { recado } = live.estadoDaConexao().ultimaTentativa;
   assert.match(recado, /statusCode 10221/);
   assert.match(recado, /webapp\.user-detail/);
+  live.parar();
+});
+
+test('perfil e API com 403: a lib nem é chamada (só dobraria os pedidos recusados)', async () => {
+  const recusa = { ok: false, status: 403, text: async () => '' };
+  const { live, conta } = montar({ pagina: recusa, respostaDaApi: recusa });
+  live.iniciar();
+  await assentar();
+  assert.equal(conta.checagens, 0);
+  const { motivo, recado } = live.estadoDaConexao().ultimaTentativa;
+  assert.equal(motivo, 'incerto');
+  assert.match(recado, /Lib: pulada/);
+  live.parar();
+});
+
+test('só o perfil com 403: a lib ainda é perguntada', async () => {
+  const recusa = { ok: false, status: 403, text: async () => '' };
+  const { live, conta } = montar({ pagina: recusa });
+  live.iniciar();
+  await assentar();
+  assert.equal(conta.checagens, 1);
   live.parar();
 });
 
