@@ -1068,7 +1068,9 @@
     desenharDetalhes(c);
 
     const ranking = dados.ranking || [];
-    desenharPodio(ranking.slice(0, 3));
+    // no pódio só sobe quem já pontuou: com todo mundo zerado, os três lugares
+    // ficam "em disputa" em vez de mostrar três nomes quaisquer
+    desenharPodio(ranking.filter(s => s.total > 0).slice(0, 3));
     desenharLista(ranking);
 
     const noAr = ranking.filter(s => s.aoVivo).length;
