@@ -967,8 +967,8 @@
     if (!r) return;
     const bloco = fmtNum.format(r.DIAMANTES_POR_BLOCO);
     [
-      ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'Cada novo criador indicado que entrar oficialmente para a MIRA e realizar sua primeira live.'],
-      ['hora', r.PONTOS_POR_HORA, 'Horas válidas', `Cada 60 minutos acumulados de live valem ${fmtNum.format(r.PONTOS_POR_HORA)} pontos. Lives de diferentes durações são somadas até completar uma hora.`],
+      ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'A cada novo criador indicado que entrar oficialmente para a MIRA e realizar sua primeira live.'],
+      ['hora', r.PONTOS_POR_HORA, 'Horas válidas', `A cada 60 minutos acumulados de live valem ${fmtNum.format(r.PONTOS_POR_HORA)} pontos. Lives de diferentes durações são somadas até completar uma hora.`],
       ['diamante', r.PONTOS_POR_BLOCO, 'Diamantes', `A cada ${bloco} diamantes recebidos durante suas lives, você ganha ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`]
     ].forEach(([icone, vale, titulo, texto]) => {
       const card = el('div', 'regra');
