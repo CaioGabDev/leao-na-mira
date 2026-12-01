@@ -239,8 +239,13 @@ app.use(express.static(path.join(__dirname, 'public')));
 // visita nenhuma chega perto do TikTok. As indicações e o status passam pelo
 // portão lá em cima E pelo requireAdmin de novo aqui: se um dia alguém mexer
 // no portão, a rota de escrita continua fechada.
+//
+// Liberado pra qualquer origem: o overlay do OBS (tiktok-overlays) lê daqui
+// rodando de outro endereço (file:// ou 127.0.0.1). É seguro porque é só esta
+// rota, só leitura, sem cookie (sem Allow-Credentials) e o dado já é público.
 app.get('/api/mira/ranking', (req, res) => {
   res.set('Cache-Control', 'public, max-age=30');
+  res.set('Access-Control-Allow-Origin', '*');
   res.json(campanha.getRanking());
 });
 
