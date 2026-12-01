@@ -559,6 +559,7 @@
   }
   .premio h3 span { color: var(--red-bright); }
   .premio p { margin-top: 12px; color: var(--gray); line-height: 1.6; max-width: 520px; }
+  .premio .boa-sorte { font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
 
   /* ---------- rodapé ---------- */
   .rodape {
@@ -840,8 +841,10 @@
       <div class="premio-caixa"><img src="/assets/natal-caixa.webp" alt="" width="1000" height="682" loading="lazy"></div>
       <div>
         <div class="etiqueta">Caixa surpresa</div>
-        <h3>Valendo um <span>presente surpresa</span></h3>
-        <p id="premioTexto">Não é só o primeiro lugar que ganha: os três snipers mais bem colocados levam uma premiação especial. A caixa só abre quando a campanha terminar, e aí o top 3 descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.</p>
+        <h3>Os 3 primeiros levam um <span>presente surpresa!</span></h3>
+        <p>Tem prêmio na mira para os três snipers que chegarem ao topo do ranking! 🎯</p>
+        <p id="premioTexto">Mas o que tem dentro da caixa? Isso ainda é segredo! Ela só será aberta no fim da campanha, quando os três primeiros colocados vão descobrir o que conquistaram.</p>
+        <p class="boa-sorte" id="boaSorte">Boa sorte!</p>
       </div>
     </div>
   </section>
@@ -965,8 +968,8 @@
     const bloco = fmtNum.format(r.DIAMANTES_POR_BLOCO);
     [
       ['indicacao', r.PONTOS_POR_INDICACAO, 'Indicação', 'Cada novo criador indicado que entrar oficialmente para a MIRA e realizar sua primeira live.'],
-      ['hora', r.PONTOS_POR_HORA, 'Cada hora válida', `Cada 60 minutos acumulados de live valem ${fmtNum.format(r.PONTOS_POR_HORA)} pontos. Lives de diferentes durações são somadas até completar uma hora.`],
-      ['diamante', r.PONTOS_POR_BLOCO, `Cada ${bloco} diamantes`, `A cada ${bloco} diamantes recebidos durante suas lives, você ganha ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`]
+      ['hora', r.PONTOS_POR_HORA, 'Horas válidas', `Cada 60 minutos acumulados de live valem ${fmtNum.format(r.PONTOS_POR_HORA)} pontos. Lives de diferentes durações são somadas até completar uma hora.`],
+      ['diamante', r.PONTOS_POR_BLOCO, 'Diamantes', `A cada ${bloco} diamantes recebidos durante suas lives, você ganha ${fmtNum.format(r.PONTOS_POR_BLOCO)} pontos.`]
     ].forEach(([icone, vale, titulo, texto]) => {
       const card = el('div', 'regra');
       const ic = el('div', 'icone');
@@ -1026,8 +1029,9 @@
     $('vazioTexto').textContent = t.vazio[1];
     const dia = fmtDia.format(campanha.fim);
     $('premioTexto').textContent = fase === 'depois'
-      ? 'A caixa foi aberta: os três snipers mais bem colocados já descobriram seus presentes. Obrigado a todo mundo que fez live na campanha!'
-      : `Não é só o primeiro lugar que ganha: os três snipers mais bem colocados levam uma premiação especial. A caixa só abre quando a campanha terminar, em ${dia}, e aí o top 3 descobre o que tem dentro. Até lá, faça live, junte pontos e acompanhe sua posição aqui no ranking.`;
+      ? 'A caixa foi aberta: os três primeiros colocados já descobriram o que conquistaram. Obrigado a todo mundo que fez live na campanha!'
+      : `Mas o que tem dentro da caixa? Isso ainda é segredo! Ela só será aberta no dia ${dia}, quando os três primeiros colocados vão descobrir o que conquistaram.`;
+    $('boaSorte').hidden = fase === 'depois';
     // virou a fase com a página aberta: busca o ranking na hora, sem esperar o minuto
     if (anterior) carregar();
   }
